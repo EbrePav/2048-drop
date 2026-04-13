@@ -967,7 +967,7 @@ function applyTgContentInsets(){
     // If TG reports a non-zero inset — trust it. Apply 58px minimum only when TG reports nothing
     // (e.g. Mi 11 lite with gesture nav where TG doesn't fire content/safe area insets).
     var tgTop = ct + sa_top;
-    var topForCss = _isAndroid ? (tgTop > 0 ? tgTop : 58) : ct;
+    var topForCss = _isAndroid ? (tgTop > 0 ? tgTop : 60) : ct;
 
     document.documentElement.style.setProperty('--content-top',    topForCss > 0 ? topForCss+'px' : '0px');
     document.documentElement.style.setProperty('--content-bottom', botInset > 0  ? botInset+'px'  : '0px');
@@ -1010,6 +1010,19 @@ setTimeout(function(){
   if(typeof resize === 'function') try { resize(); } catch(_) {}
   if(typeof draw === 'function') try { draw(); } catch(_) {}
   window._layoutDone = true;
+
+  // DEBUG: show TG inset values on Android — remove after diagnosis
+  if(/Android/i.test(navigator.userAgent||'')){
+    var _tgd=window.Telegram&&window.Telegram.WebApp;
+    var _ct=(_tgd&&_tgd.contentSafeAreaInset&&_tgd.contentSafeAreaInset.top)||0;
+    var _st=(_tgd&&_tgd.safeAreaInset&&_tgd.safeAreaInset.top)||0;
+    var _cb=(_tgd&&_tgd.contentSafeAreaInset&&_tgd.contentSafeAreaInset.bottom)||0;
+    var _sb=(_tgd&&_tgd.safeAreaInset&&_tgd.safeAreaInset.bottom)||0;
+    var _css=getComputedStyle(document.documentElement).getPropertyValue('--content-top');
+    setTimeout(function(){
+      if(typeof showToast==='function') showToast('ct='+_ct+' sa='+_st+' cb='+_cb+' sb='+_sb+' css='+_css.trim());
+    },1500);
+  }
 }, _layoutDelay);
 
 // AdsGram init
