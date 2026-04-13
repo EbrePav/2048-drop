@@ -2982,13 +2982,16 @@ function drawArrow(x,y,isHover,isSelected,glowColor){
   ctx.beginPath();ctx.moveTo(x-sz*0.7,y);ctx.lineTo(x,y+sz);ctx.lineTo(x+sz*0.7,y);ctx.stroke();
   ctx.restore();
 }
-function drawColumnHighlight(col,alpha){if(col<0||col>=COLS)return;ctx.save();ctx.globalAlpha=(alpha===undefined?1:alpha);ctx.fillStyle='rgba(100,200,255,0.12)';ctx.fillRect(PAD+col*CS,PAD,CS,ROWS*CS);ctx.restore();}
 function drawAllArrows(){
   if(lastChanceFree && activePower) return;
   const glowColor=falling?tc(falling.val).bg:null;
+  const inFlight=falling&&falling.launched;
   for(let c=0;c<COLS;c++){
     if(grid[0][c]===0){
-      drawArrow(GX(c),PAD+0*CS+CS/2, hoverCol===c, selectedColumn===c, glowColor);
+      // During flight: only selectedColumn fades; hover has no separate bright effect
+      const isHover=!inFlight&&hoverCol===c;
+      const isSelected=selectedColumn===c;
+      drawArrow(GX(c),PAD+0*CS+CS/2, isHover, isSelected, glowColor);
     }
   }
 }
@@ -3066,8 +3069,6 @@ function drawBase(){
 }
 function draw(){
   drawBase();
-  if(hoverCol>=0&&hoverCol<COLS){drawColumnHighlight(hoverCol);}
-  else if(selectedColumn>=0&&selectedColumn<COLS&&arrowFade>0){drawColumnHighlight(selectedColumn,arrowFade);}
   drawAllArrows();
   drawF();drawR();drawP();
   
@@ -3132,6 +3133,8 @@ function updatePointerTarget(clientX){
   hoverCol=col;
   if(falling&&!gameOver&&!paused&&!animating&&!merging){
     setDesiredColumn(col);
+    // During flight keep selectedColumn in sync so the fading arrow follows the piece
+    if(falling.launched) selectedColumn=col;
   }
   draw();
 }
