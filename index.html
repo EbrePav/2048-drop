@@ -963,10 +963,15 @@ function applyTgContentInsets(){
     }
 
     // ── TOP ──
-    // CSS already adds env(safe-area-inset-top) via --safe-top.
-    // --content-top carries only the Telegram UI overlay (ct = contentSafeAreaInset.top).
-    // Total topPad = env() + ct ≈ sa_top + ct = ~84px on tested devices — correct.
-    // Fallback 60px only when TG reports ct=0 (env() still handles the rest in that case).
+    // CSS adds env(safe-area-inset-top) via --safe-top, plus --content-top (TG close button area).
+    // On some Android devices (e.g. gesture-nav phones) env() returns 0 even though the status
+    // bar is real. In that case we manually set --safe-top from TG's safeAreaInset.top.
+    if(_isAndroid && sa_top > 0){
+      var envTop = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-top')) || 0;
+      if(envTop === 0){
+        document.documentElement.style.setProperty('--safe-top', sa_top + 'px');
+      }
+    }
     var topForCss = ct > 0 ? ct : (_isAndroid ? 60 : 0);
 
     document.documentElement.style.setProperty('--content-top',    topForCss > 0 ? topForCss+'px' : '0px');
