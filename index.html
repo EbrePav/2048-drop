@@ -962,15 +962,13 @@ function applyTgContentInsets(){
       }
     }
 
-    // ── TOP: on Android directly set #app padding to override CSS !important ──
-    if(_isAndroid){
-      var topNeeded = Math.max(ct, sa_top, 56);
-      var appEl = document.getElementById('app');
-      if(appEl) appEl.style.setProperty('padding-top', topNeeded + 'px', 'important');
-    }
+    // ── TOP ──
+    // On Android env(safe-area-inset-top) is typically 0, so --content-top carries the full top gap.
+    // Minimum 56px ensures close/back buttons are never covered even when TG reports 0.
+    var topForCss = _isAndroid ? Math.max(ct + sa_top, 56) : ct;
 
-    document.documentElement.style.setProperty('--content-top',    ct > 0       ? ct+'px'       : '0px');
-    document.documentElement.style.setProperty('--content-bottom', botInset > 0 ? botInset+'px' : '0px');
+    document.documentElement.style.setProperty('--content-top',    topForCss > 0 ? topForCss+'px' : '0px');
+    document.documentElement.style.setProperty('--content-bottom', botInset > 0  ? botInset+'px'  : '0px');
   }catch(_){}
 }
 
@@ -1003,14 +1001,6 @@ setTimeout(function(){
   if(tg && tg.onEvent){
     try{tg.onEvent('safeAreaChanged', applyTgContentInsets);}catch(_){}
     try{tg.onEvent('contentSafeAreaChanged', applyTgContentInsets);}catch(_){}
-  }
-
-  // On Android, re-apply after fullscreen settles (some devices fire no event)
-  if(/Android/i.test(navigator.userAgent || '')) {
-    setTimeout(function(){
-      applyTgContentInsets();
-      if(typeof resize === 'function') try { resize(); } catch(_) {}
-    }, 600);
   }
 
   document.documentElement.classList.remove('tg-layout-pending');
