@@ -964,8 +964,10 @@ function applyTgContentInsets(){
 
     // ── TOP ──
     // On Android env(safe-area-inset-top) is typically 0, so --content-top carries the full top gap.
-    // Minimum 56px ensures close/back buttons are never covered even when TG reports 0.
-    var topForCss = _isAndroid ? Math.max(ct + sa_top, 56) : ct;
+    // If TG reports a non-zero inset — trust it. Apply 58px minimum only when TG reports nothing
+    // (e.g. Mi 11 lite with gesture nav where TG doesn't fire content/safe area insets).
+    var tgTop = ct + sa_top;
+    var topForCss = _isAndroid ? (tgTop > 0 ? tgTop : 58) : ct;
 
     document.documentElement.style.setProperty('--content-top',    topForCss > 0 ? topForCss+'px' : '0px');
     document.documentElement.style.setProperty('--content-bottom', botInset > 0  ? botInset+'px'  : '0px');
