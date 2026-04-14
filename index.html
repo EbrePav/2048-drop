@@ -2417,6 +2417,7 @@ let openedFromGameOver=false;
 let allTimeBest=loadBest();
 let fallTimer=null,holdTimer=null,fastFall=false,hoverCol=-1,rafId=null,chainDepth=0,inputCooldown=false,gemsThisTurn=0,lastChanceUsed=false,pendingLastChance=false,pendingFreePower=null,pendingFinalGameOver=false;
 let selectedColumn=-1;
+let colCharges=new Array(5).fill(0); // charge per column, 0..1, set when cube passes over
 
 function applyMacbookLayoutFix(){
   const app=document.getElementById('app');
@@ -2513,6 +2514,7 @@ function createReadyCube(val){
   };
   currentVal=null;
   hoverCol=-1;
+  colCharges.fill(0);
 }
 function applyLoadedGameState(d){
   if(!d || !d.grid || !d.grid.length) return false;
@@ -2961,14 +2963,29 @@ function findGhostRow(col){
   for(let r=ROWS-1;r>=0;r--)if(grid[r][col]===0)return r;
   return -1;
 }
-function drawArrow(x,y,bright,glowColor){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';const sz=CS*0.25;if(glowColor){ctx.shadowColor=glowColor;ctx.shadowBlur=bright?18:10;ctx.strokeStyle=glowColor;ctx.globalAlpha=bright?0.95:0.4;}else{ctx.strokeStyle=bright?'rgba(100,200,255,0.8)':'rgba(100,200,255,0.2)';}ctx.lineWidth=bright?3.5:2;ctx.beginPath();ctx.moveTo(x,y-sz);ctx.lineTo(x,y+sz);ctx.stroke();ctx.beginPath();ctx.moveTo(x-sz*0.7,y);ctx.lineTo(x,y+sz);ctx.lineTo(x+sz*0.7,y);ctx.stroke();ctx.restore();}
+function drawArrow(x,y,charge,glowColor){
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  const sz=CS*0.25;
+  const alpha=0.2+0.75*charge; // 0.2 dim → 0.95 bright
+  const blur=6+14*charge;      // 6 dim → 20 bright
+  if(glowColor){ctx.shadowColor=glowColor;ctx.shadowBlur=blur;ctx.strokeStyle=glowColor;ctx.globalAlpha=alpha;}
+  else{ctx.globalAlpha=alpha;ctx.strokeStyle='rgba(100,200,255,1)';}
+  ctx.lineWidth=1.5+2*charge;
+  ctx.beginPath();ctx.moveTo(x,y-sz);ctx.lineTo(x,y+sz);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(x-sz*0.7,y);ctx.lineTo(x,y+sz);ctx.lineTo(x+sz*0.7,y);ctx.stroke();
+  ctx.restore();
+}
 function drawAllArrows(){
   if(lastChanceFree && activePower) return;
-  const glowColor=falling?tc(falling.val).bg:null;
+  const glowColor=falling&&!falling.launched?tc(falling.val).bg:null;
+  // Decay charges every frame
+  let anyCharge=false;
+  for(let c=0;c<COLS;c++){
+    if(colCharges[c]>0){colCharges[c]=Math.max(0,colCharges[c]-0.035);anyCharge=true;}
+  }
   for(let c=0;c<COLS;c++){
     if(grid[0][c]===0){
-      const bright=selectedColumn===c||hoverCol===c;
-      drawArrow(GX(c),PAD+0*CS+CS/2,bright,glowColor);
+      drawArrow(GX(c),PAD+0*CS+CS/2,colCharges[c],glowColor);
     }
   }
 }
@@ -3110,6 +3127,8 @@ function updatePointerTarget(clientX){
   hoverCol=col;
   if(falling&&!gameOver&&!paused&&!animating&&!merging){
     setDesiredColumn(col);
+    // Charge the arrow under the cube as it moves (only before launch)
+    if(!falling.launched && col>=0 && col<COLS) colCharges[col]=1.0;
   }
   draw();
 }
