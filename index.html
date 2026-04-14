@@ -2742,6 +2742,7 @@ function stepDown(){}
 
 function land(){
   if(!falling)return;
+  selectedColumn=-1;
   let landR=falling.row;
   const landC=falling.targetCol;
   const landV=falling.val;
