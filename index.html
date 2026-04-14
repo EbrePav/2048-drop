@@ -2977,7 +2977,7 @@ function drawArrow(x,y,charge,glowColor){
 }
 function drawAllArrows(){
   if(lastChanceFree && activePower) return;
-  const glowColor=falling&&!falling.launched?tc(falling.val).bg:null;
+  const glowColor=falling?tc(falling.val).bg:null;
   // Decay charges every frame
   let anyCharge=false;
   for(let c=0;c<COLS;c++){
