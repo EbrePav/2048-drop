@@ -55,3 +55,13 @@ export function daysBetween(isoDayA, isoDayB) {
   if (Number.isNaN(a) || Number.isNaN(b)) return Infinity;
   return Math.round(Math.abs(b - a) / 86400000);
 }
+
+// Неделя, по итогам которой сейчас выдаются призы.
+// В воскресенье это только что закрывшаяся неделя; в будни — предыдущая,
+// чтобы победитель успел забрать подарок в течение следующей недели.
+export function getAwardWeekKey(date = new Date()) {
+  const info = getWeekInfo(date);
+  if (info.isAwardDay) return info.weekKey;
+  const prevSunday = new Date(Date.parse(info.mondayIso) - 86400000);
+  return getWeekInfo(prevSunday).weekKey;
+}

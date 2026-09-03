@@ -1,6 +1,10 @@
 import { kv } from '@vercel/kv';
 import { verifyInitData } from './_verify.js';
-import { getWeekInfo } from './_week.js';
+import { getWeekInfo, getAwardWeekKey } from './_week.js';
+
+// Сколько мест получают призы и к кому идти, если ссылку не положили вовремя.
+const PRIZE_PLACES = Number(process.env.TOURNAMENT_PRIZE_PLACES || 3);
+const MODERATOR = process.env.MODERATOR_USERNAME || '@Midnightvv';
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || 'drop2048admin';
 
@@ -18,18 +22,18 @@ export default async function handler(req, res) {
   // ── GET ──────────────────────────────────────────────────────────────
   if (req.method === 'GET') {
     try {
-      const { userId } = req.query;
-      const [board, resetVersion, reward] = await Promise.all([
+      // Награда сюда намеренно не попадает: GET открыт и не проверяет подпись
+      // Telegram, поэтому по чужому userId можно было забрать чужой приз.
+      // Ссылку отдаёт только POST reward_status с проверенной подписью.
+      const [board, resetVersion] = await Promise.all([
         kv.get(info.weekKey).then(b => b || []),
-        kv.get('trn_reset_version').then(v => v || 0),
-        userId ? kv.get(`reward:${info.weekKey}:${userId}`) : Promise.resolve(null)
+        kv.get('trn_reset_version').then(v => v || 0)
       ]);
 
       return res.status(200).json({
         success: true,
         ...info,
         players: board,
-        reward: reward || null,
         resetVersion
       });
     } catch (err) {
@@ -58,6 +62,44 @@ export default async function handler(req, res) {
           if (!weekKey || !userId) return res.status(400).json({ error: 'Missing weekKey or userId' });
           await kv.del(`reward:${weekKey}:${userId}`);
           return res.status(200).json({ success: true });
+        }
+
+        // Разложить призы по местам одним вызовом: userId берутся из таблицы,
+        // искать их вручную не нужно. links[0] — первое место и так далее.
+        if (action === 'set_rewards') {
+          const key = weekKey || getAwardWeekKey();
+          const board = (await kv.get(key)) || [];
+          const links = Array.isArray(req.body.links) ? req.body.links : [];
+          const assigned = [];
+          const limit = Math.min(links.length, board.length, PRIZE_PLACES);
+          for (let i = 0; i < limit; i++) {
+            if (!links[i]) continue;
+            const p = board[i];
+            const reward = { link: links[i], note: note || '', rank: i + 1, activatedAt: new Date().toISOString() };
+            await kv.set(`reward:${key}:${p.userId}`, reward, { ex: 60 * 60 * 24 * 30 });
+            assigned.push({ rank: i + 1, userId: p.userId, name: p.name, link: links[i] });
+          }
+          return res.status(200).json({ success: true, weekKey: key, assigned });
+        }
+
+        // Кто в призах и у кого уже лежит ссылка.
+        if (action === 'list_rewards') {
+          const key = weekKey || getAwardWeekKey();
+          const board = (await kv.get(key)) || [];
+          const top = board.slice(0, PRIZE_PLACES);
+          const rewards = await Promise.all(top.map(p => kv.get(`reward:${key}:${p.userId}`)));
+          return res.status(200).json({
+            success: true,
+            weekKey: key,
+            moderator: MODERATOR,
+            places: top.map((p, i) => ({
+              rank: i + 1,
+              userId: p.userId,
+              name: p.name,
+              score: p.score,
+              link: (rewards[i] && rewards[i].link) || null
+            }))
+          });
         }
 
         if (action === 'get_board') {
@@ -90,6 +132,38 @@ export default async function handler(req, res) {
         }
 
         return res.status(400).json({ error: 'Unknown action' });
+      } catch (err) {
+        return res.status(500).json({ error: err.message });
+      }
+    }
+
+    // ── ПРИЗ ПОБЕДИТЕЛЮ ────────────────────────────────────────────────
+    // Кто в призах — решает сама таблица, а не то, что прислал клиент.
+    if (req.body.action === 'reward_status') {
+      try {
+        const verification = verifyInitData(req.body.initData);
+        if (!verification.ok) {
+          return res.status(403).json({ error: 'Unauthorized: ' + verification.error });
+        }
+        const uid = verification.userId;
+        const key = getAwardWeekKey();
+        const board = (await kv.get(key)) || [];
+        const rank = board.findIndex(p => String(p.userId) === uid) + 1;
+
+        if (!rank || rank > PRIZE_PLACES) {
+          return res.status(200).json({ success: true, eligible: false });
+        }
+
+        const reward = await kv.get(`reward:${key}:${uid}`);
+        return res.status(200).json({
+          success: true,
+          eligible: true,
+          rank,
+          weekKey: key,
+          link: (reward && reward.link) || null,
+          note: (reward && reward.note) || '',
+          moderator: MODERATOR
+        });
       } catch (err) {
         return res.status(500).json({ error: err.message });
       }

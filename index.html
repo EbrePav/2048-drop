@@ -475,6 +475,10 @@ html.tg-layout-ready #app{ opacity:1; transition:opacity .12s ease; }
   border:none;border-radius:40px;font-size:15px;font-weight:800;
   cursor:pointer;font-family:inherit;text-align:center;}
 .trn-claim-btn:active{opacity:.85;}
+.trn-claim-fallback{display:block;width:100%;margin-top:14px;padding:12px;text-align:center;
+  background:rgba(249,168,37,0.10);border:1px solid rgba(249,168,37,0.45);border-radius:12px;
+  color:#f9a825;font-size:13px;line-height:1.35;cursor:pointer;}
+.trn-claim-fallback:active{opacity:.85;}
 .trn-empty{text-align:center;color:rgba(255,255,255,.4);font-size:14px;padding:24px 0;}
 
 /* Landscape: show rotate message, hide game — mobile only, not desktop/MacBook */
@@ -921,6 +925,7 @@ html.macbook-tg .daily-bonus-icon{
     <div class="trn-prize-note" id="trn-prize-note"><span id="trn-prize-note-text"></span></div>
     <div class="trn-list" id="trn-list"></div>
     <button class="trn-claim-btn" id="trn-claim-btn" style="display:none;" onclick="claimTournamentReward()"></button>
+    <div class="trn-claim-fallback" id="trn-claim-fallback" style="display:none;" onclick="_openModerator()"></div>
   </div>
 </div>
 
@@ -1403,6 +1408,7 @@ const I18N = {
     trn_new_week: 'New tournament starts in',
     trn_prize_note: '🔥 Battle is on — current top this week',
     trn_claim: '🎁 Claim your prize',
+    trn_claim_ask_mod: (m)=>'Your prize is waiting! Message '+m+' to receive your gift',
     trn_empty: 'No scores yet this week',
     trn_close: 'Close',
     trn_week_reset: 'New week — score reset!',
@@ -1522,6 +1528,7 @@ const I18N = {
     trn_new_week: 'Новый турнир через',
     trn_prize_note: '🔥 Битва в разгаре — текущий топ недели',
     trn_claim: '🎁 Забрать приз',
+    trn_claim_ask_mod: (m)=>'Приз за тобой! Напиши '+m+' — выдадим подарок',
     trn_empty: 'Пока нет результатов этой недели',
     trn_close: 'Закрыть',
     trn_week_reset: 'Новая неделя — счёт сброшен!',
@@ -1642,6 +1649,7 @@ const I18N = {
     trn_new_week: 'Новий турнір через',
     trn_prize_note: '🔥 Битва в розпалі — поточний топ тижня',
     trn_claim: '🎁 Забрати приз',
+    trn_claim_ask_mod: (m)=>'Приз за тобою! Напиши '+m+' — видамо подарунок',
     trn_empty: 'Поки немає результатів цього тижня',
     trn_close: 'Закрити',
     trn_week_reset: 'Новий тиждень — рахунок скинуто!',
@@ -4125,6 +4133,7 @@ function openTournament() {
   ov.classList.add('show');
   _renderTournamentOverlay();
   loadTournament().then(_renderTournamentOverlay);
+  _loadRewardStatus();
   // Момент, когда уведомления о турнире очевидно полезны — здесь и спрашиваем.
   _maybeAskWriteAccess();
 }
@@ -4180,22 +4189,63 @@ function _renderTournamentOverlay() {
     }).join('');
   }
 
-  // Claim button — only if this user has an activated reward
-  var claimBtn = document.getElementById('trn-claim-btn');
-  if (_trnData.reward && _trnData.reward.link) {
-    claimBtn.style.display = 'block';
-    claimBtn.textContent = i18n('trn_claim');
+  // Приз: что показать, решает сервер по данным таблицы (_trnReward).
+  _renderClaim();
+}
+
+// Состояние приза текущего игрока. null — ещё не спрашивали.
+var _trnReward = null;
+
+function _renderClaim() {
+  var btn = document.getElementById('trn-claim-btn');
+  var fb  = document.getElementById('trn-claim-fallback');
+  if (!btn || !fb) return;
+
+  // Не в призах — не показываем ничего.
+  if (!_trnReward || !_trnReward.eligible) {
+    btn.style.display = 'none';
+    fb.style.display = 'none';
+    return;
+  }
+
+  if (_trnReward.link) {
+    btn.style.display = 'block';
+    btn.textContent = i18n('trn_claim');
+    fb.style.display = 'none';
   } else {
-    claimBtn.style.display = 'none';
+    // Победитель есть, а ссылку положить не успели — отправляем к модератору.
+    btn.style.display = 'none';
+    fb.style.display = 'block';
+    fb.textContent = i18n('trn_claim_ask_mod', _trnReward.moderator || '@Midnightvv');
   }
 }
 
+// Спрашиваем сервер, положен ли приз. Ссылка приходит только по подписи
+// Telegram и только тому, кто реально в призах — подставить чужой id нельзя.
+function _loadRewardStatus() {
+  if (!TG_USER || !TG_USER.id || !tg || !tg.initData) return;
+  fetch('/api/tournament', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'reward_status', initData: tg.initData })
+  }).then(function(r){ return r.json(); })
+    .then(function(d){ if (d && d.success) { _trnReward = d; _renderClaim(); } })
+    .catch(function(){});
+}
+
+function _openModerator() {
+  var m = (_trnReward && _trnReward.moderator) || '@Midnightvv';
+  var url = 'https://t.me/' + String(m).replace(/^@/, '');
+  if (tg && tg.openTelegramLink) tg.openTelegramLink(url);
+  else window.open(url, '_blank');
+}
+
 function claimTournamentReward() {
-  if (!_trnData || !_trnData.reward || !_trnData.reward.link) return;
+  if (!_trnReward || !_trnReward.link) return;
   if (tg && tg.openLink) {
-    tg.openLink(_trnData.reward.link);
+    tg.openLink(_trnReward.link);
   } else {
-    window.open(_trnData.reward.link, '_blank');
+    window.open(_trnReward.link, '_blank');
   }
 }
 
