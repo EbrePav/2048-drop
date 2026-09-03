@@ -50,6 +50,16 @@ export default async function handler(req, res) {
 
       const btnText = isRu ? (isUk ? '🎮 Грати' : '🎮 Играть') : '🎮 Play';
 
+      // Нажатие /start само по себе разрешает боту писать этому человеку.
+      try {
+        await kv.sadd('notify:subs', String(chatId));
+        await kv.set(`notify:u:${chatId}`, {
+          lang: String(lang || 'en').slice(0, 2).toLowerCase(),
+          since: new Date().toISOString(),
+          src: 'start'
+        }, { ex: 60 * 60 * 24 * 400 });
+      } catch (_) {}
+
       await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

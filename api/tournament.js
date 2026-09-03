@@ -1,58 +1,11 @@
 import { kv } from '@vercel/kv';
 import { verifyInitData } from './_verify.js';
+import { getWeekInfo } from './_week.js';
 
 const ADMIN_SECRET = process.env.ADMIN_SECRET || 'drop2048admin';
 
 
-// Tournament runs Mon–Sat, Sunday = award day
-// Key: tournament:YYYY-WNN (ISO week of the competition Mon-Sat)
-
-function getWeekInfo(date = new Date()) {
-  const day = date.getUTCDay(); // 0=Sun, 1=Mon ... 6=Sat
-  const isAwardDay = day === 0; // Sunday
-
-  // For award day: show results of the just-finished week (previous 6 days)
-  // For active week: show current week
-  const ref = isAwardDay
-    ? new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - 1)) // Saturday
-    : date;
-
-  // Get Monday of the ref week
-  const refDay = ref.getUTCDay();
-  const daysFromMon = refDay === 0 ? 6 : refDay - 1;
-  const monday = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), ref.getUTCDate() - daysFromMon));
-
-  // ISO week number
-  const jan4 = new Date(Date.UTC(monday.getUTCFullYear(), 0, 4));
-  const jan4Day = jan4.getUTCDay() || 7;
-  const jan4Mon = new Date(jan4.getTime() - (jan4Day - 1) * 86400000);
-  const weekNum = Math.round((monday - jan4Mon) / (7 * 86400000)) + 1;
-  const weekKey = `tournament:${monday.getUTCFullYear()}-W${String(weekNum).padStart(2, '0')}`;
-
-  // Next reset: next Monday 00:00 UTC
-  const nextMonday = new Date(monday.getTime() + 7 * 86400000);
-
-  // End of Saturday (submissions close): Sunday 00:00 UTC = monday + 6 days
-  const submissionsClose = new Date(monday.getTime() + 6 * 86400000);
-
-  // Seconds until Sunday (award day starts)
-  const now = date.getTime();
-  const secondsUntilAward = Math.max(0, Math.floor((submissionsClose.getTime() - now) / 1000));
-
-  // Seconds until new week (Monday)
-  const secondsUntilNewWeek = Math.max(0, Math.floor((nextMonday.getTime() - now) / 1000));
-
-  return {
-    weekKey,
-    weekNum,
-    isAwardDay,
-    acceptingSubmissions: !isAwardDay,
-    secondsUntilAward,       // countdown shown during active week
-    secondsUntilNewWeek,     // countdown shown on award day
-    mondayIso: monday.toISOString(),
-    saturdayIso: new Date(monday.getTime() + 5 * 86400000).toISOString()
-  };
-}
+// Логика недели вынесена в ./_week.js — её же использует рассылка.
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');

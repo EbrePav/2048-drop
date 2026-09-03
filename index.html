@@ -4000,6 +4000,7 @@ function applyI18n(){
 
 if(TG_USER){
   syncGemsFromServer();
+  _notifyPing();
 }
 
 // Submit score when user closes/hides the app
@@ -4124,6 +4125,8 @@ function openTournament() {
   ov.classList.add('show');
   _renderTournamentOverlay();
   loadTournament().then(_renderTournamentOverlay);
+  // Момент, когда уведомления о турнире очевидно полезны — здесь и спрашиваем.
+  _maybeAskWriteAccess();
 }
 
 function closeTournament() {
@@ -4221,6 +4224,40 @@ async function _submitTournamentScore(score) {
       })
     });
   } catch(e) { console.warn('tournament submit failed:', e); }
+}
+
+// ── УВЕДОМЛЕНИЯ БОТА ─────────────────────────────────────
+// Telegram не разрешает боту писать первым без явного согласия игрока.
+// Согласие берётся попапом requestWriteAccess — показать его можно
+// только в ответ на действие пользователя, поэтому зовём из клика.
+
+function _notifyPost(action, extra){
+  if(!TG_USER || !TG_USER.id || !tg || !tg.initData) return Promise.resolve(null);
+  var payload = {action:action, userId:String(TG_USER.id), initData:tg.initData};
+  if(extra) for(var k in extra) payload[k]=extra[k];
+  return fetch('/api/notify',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(payload)
+  }).then(function(r){return r.json();}).catch(function(){return null;});
+}
+
+// Отметка «заходил сегодня»: по ней рассылка решает, нужно ли напоминание.
+function _notifyPing(){ _notifyPost('seen'); }
+function _notifySubscribe(){ _notifyPost('subscribe',{lang:LANG}); }
+
+// Разрешение спрашиваем не чаще раза в неделю, чтобы не надоедать отказавшим.
+function _maybeAskWriteAccess(){
+  if(!TG_USER || !tg) return;
+  if(TG_USER.allows_write_to_pm){ _notifySubscribe(); return; }
+  if(!tg.requestWriteAccess) return;
+  var last=0;
+  try{ last=Number(localStorage.getItem(lsKey('2048_wa_asked'))||0); }catch(e){}
+  if(Date.now()-last < 7*24*3600*1000) return;
+  try{ localStorage.setItem(lsKey('2048_wa_asked'),String(Date.now())); }catch(e){}
+  try{
+    tg.requestWriteAccess(function(granted){ if(granted) _notifySubscribe(); });
+  }catch(e){}
 }
 
 // ── ONBOARDING ───────────────────────────────────────────
