@@ -42,7 +42,7 @@ canvas{display:block;border-radius:16px;border:1.5px solid rgba(255,255,255,0.1)
 .modal-btn{padding:clamp(8px, calc(var(--cell-size) * 0.15), 11px) clamp(16px, calc(var(--cell-size) * 0.40), 24px);color:#fff;border:none;border-radius:8px;font-size:clamp(12px, calc(var(--cell-size) * 0.22), 15px);font-weight:500;cursor:pointer;font-family:inherit;}
 .btn-green{background:#4caf50;}.btn-red{background:#e53935;}.btn-gray{background:#37474f;}
 #confirm-btns,#crown-confirm-btns{display:flex;gap:8px;margin-top:4px;}
-#lb-list{width:100%;max-height:min(55vh, 420px);overflow-y:auto;scroll-behavior:smooth;}
+#lb-list{width:100%;flex:0 1 auto;min-height:0;max-height:min(55vh, 420px);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;}
 #lb-list::-webkit-scrollbar{width:3px;}
 #lb-list::-webkit-scrollbar-track{background:rgba(255,255,255,0.04);border-radius:2px;}
 #lb-list::-webkit-scrollbar-thumb{background:rgba(140,80,255,0.4);border-radius:2px;}
@@ -457,7 +457,7 @@ html.tg-layout-ready #app{ opacity:1; transition:opacity .12s ease; }
 .trn-award-banner p{font-size:13px;color:rgba(255,255,255,.85);}
 .trn-prize-note{display:flex;align-items:center;justify-content:center;gap:6px;
   font-size:12px;color:rgba(255,255,255,.5);margin-bottom:14px;text-align:center;}
-.trn-list{display:flex;flex-direction:column;gap:6px;max-height:52vh;overflow-y:auto;scroll-behavior:smooth;}
+.trn-list{display:flex;flex-direction:column;gap:6px;min-height:0;max-height:52vh;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;}
 .trn-list::-webkit-scrollbar{width:3px;}
 .trn-list::-webkit-scrollbar-track{background:rgba(255,255,255,0.04);border-radius:2px;}
 .trn-list::-webkit-scrollbar-thumb{background:rgba(140,80,255,0.4);border-radius:2px;}
@@ -3907,7 +3907,24 @@ window.addEventListener('blur', ()=>{
 window.addEventListener('beforeunload', ()=>{
   saveGame();
 });
+// Свайп внутри #app не должен таскать страницу, но списки обязаны скроллиться.
+// Решаем в момент касания: начался ли жест внутри реально прокручиваемого элемента.
+let _touchInScrollable=false;
+function _isScrollable(el){
+  while(el&&el.nodeType===1&&el!==document.body){
+    if(el.scrollHeight>el.clientHeight+1){
+      const oy=getComputedStyle(el).overflowY;
+      if(oy==='auto'||oy==='scroll')return true;
+    }
+    el=el.parentElement;
+  }
+  return false;
+}
+document.addEventListener('touchstart', e=>{
+  _touchInScrollable = e.touches.length===1 && _isScrollable(e.target);
+},{passive:true});
 document.addEventListener('touchmove', e=>{
+  if(_touchInScrollable)return;
   if(e.touches.length===1&&e.target.closest('#app')){
     e.preventDefault();
   }
