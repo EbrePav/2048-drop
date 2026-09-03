@@ -35,6 +35,39 @@ export default async function handler(req, res) {
 
     const update = req.body || {};
 
+    // 0. /start command — required for AdGram and other ad networks
+    if (update.message && update.message.text && update.message.text.startsWith('/start')) {
+      const chatId = update.message.chat.id;
+      const lang = update.message.from && update.message.from.language_code;
+      const isUk = lang === 'uk';
+      const isRu = lang === 'ru' || isUk;
+
+      const text = isRu
+        ? (isUk
+          ? '🎮 *DROP 2048* — кидай кубики, з\'єднуй числа, бий рекорди!\n\nНатисни кнопку нижче щоб грати 👇'
+          : '🎮 *DROP 2048* — бросай кубики, соединяй числа, бей рекорды!\n\nНажми кнопку ниже чтобы играть 👇')
+        : '🎮 *DROP 2048* — drop tiles, merge numbers, set new records!\n\nTap the button below to play 👇';
+
+      const btnText = isRu ? (isUk ? '🎮 Грати' : '🎮 Играть') : '🎮 Play';
+
+      await fetch(`https://api.telegram.org/bot${botToken}/sendPhoto`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          chat_id: chatId,
+          photo: 'https://2048-drop-nu.vercel.app/promo.png',
+          caption: text,
+          parse_mode: 'Markdown',
+          reply_markup: {
+            inline_keyboard: [[
+              { text: btnText, web_app: { url: 'https://2048-drop-nu.vercel.app' } }
+            ]]
+          }
+        })
+      });
+      return res.status(200).json({ ok: true });
+    }
+
     // 1. Pre-checkout: MUST answer within 10 seconds
     if (update.pre_checkout_query) {
       const q = update.pre_checkout_query;
