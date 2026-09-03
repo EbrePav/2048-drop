@@ -82,6 +82,16 @@ export default async function handler(req, res) {
           return res.status(200).json({ success: true, weekKey: key, assigned });
         }
 
+        // Подарок передан вручную — убрать блок у победителя.
+        if (action === 'mark_delivered') {
+          if (!userId) return res.status(400).json({ error: 'Missing userId' });
+          const key = weekKey || getAwardWeekKey();
+          await kv.set(`reward:${key}:${userId}`, {
+            delivered: true, note: note || '', deliveredAt: new Date().toISOString()
+          }, { ex: 60 * 60 * 24 * 30 });
+          return res.status(200).json({ success: true, weekKey: key, userId });
+        }
+
         // Кто в призах и у кого уже лежит ссылка.
         if (action === 'list_rewards') {
           const key = weekKey || getAwardWeekKey();
@@ -155,11 +165,20 @@ export default async function handler(req, res) {
         }
 
         const reward = await kv.get(`reward:${key}:${uid}`);
+
+        // Подарок уже вручён руками — блок больше не показываем.
+        if (reward && reward.delivered) {
+          return res.status(200).json({ success: true, eligible: false });
+        }
+
         return res.status(200).json({
           success: true,
           eligible: true,
           rank,
           weekKey: key,
+          // Вне дня награждения приз относится к прошедшей неделе, а на экране
+          // висит таблица текущей — без пометки это сбивает с толку.
+          pastWeek: !getWeekInfo().isAwardDay,
           link: (reward && reward.link) || null,
           note: (reward && reward.note) || '',
           moderator: MODERATOR

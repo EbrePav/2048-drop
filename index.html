@@ -479,6 +479,8 @@ html.tg-layout-ready #app{ opacity:1; transition:opacity .12s ease; }
   background:rgba(249,168,37,0.10);border:1px solid rgba(249,168,37,0.45);border-radius:12px;
   color:#f9a825;font-size:13px;line-height:1.35;cursor:pointer;}
 .trn-claim-fallback:active{opacity:.85;}
+.trn-claim-note{display:block;width:100%;margin-top:14px;margin-bottom:-6px;text-align:center;
+  font-size:11px;color:#9aa4b2;letter-spacing:.2px;}
 .trn-empty{text-align:center;color:rgba(255,255,255,.4);font-size:14px;padding:24px 0;}
 
 /* Landscape: show rotate message, hide game — mobile only, not desktop/MacBook */
@@ -925,6 +927,7 @@ html.macbook-tg .daily-bonus-icon{
     <div class="trn-prize-note" id="trn-prize-note"><span id="trn-prize-note-text"></span></div>
     <div class="trn-list" id="trn-list"></div>
     <button class="trn-claim-btn" id="trn-claim-btn" style="display:none;" onclick="claimTournamentReward()"></button>
+    <div class="trn-claim-note" id="trn-claim-note" style="display:none;"></div>
     <div class="trn-claim-fallback" id="trn-claim-fallback" style="display:none;" onclick="_openModerator()"></div>
   </div>
 </div>
@@ -1409,6 +1412,7 @@ const I18N = {
     trn_prize_note: '🔥 Battle is on — current top this week',
     trn_claim: '🎁 Claim your prize',
     trn_claim_ask_mod: (m)=>'Your prize is waiting! Message '+m+' to receive your gift',
+    trn_prize_prev_week: '🏆 Prize from last week',
     trn_empty: 'No scores yet this week',
     trn_close: 'Close',
     trn_week_reset: 'New week — score reset!',
@@ -1529,6 +1533,7 @@ const I18N = {
     trn_prize_note: '🔥 Битва в разгаре — текущий топ недели',
     trn_claim: '🎁 Забрать приз',
     trn_claim_ask_mod: (m)=>'Приз за тобой! Напиши '+m+' — выдадим подарок',
+    trn_prize_prev_week: '🏆 Приз за прошлую неделю',
     trn_empty: 'Пока нет результатов этой недели',
     trn_close: 'Закрыть',
     trn_week_reset: 'Новая неделя — счёт сброшен!',
@@ -1650,6 +1655,7 @@ const I18N = {
     trn_prize_note: '🔥 Битва в розпалі — поточний топ тижня',
     trn_claim: '🎁 Забрати приз',
     trn_claim_ask_mod: (m)=>'Приз за тобою! Напиши '+m+' — видамо подарунок',
+    trn_prize_prev_week: '🏆 Приз за минулий тиждень',
     trn_empty: 'Поки немає результатів цього тижня',
     trn_close: 'Закрити',
     trn_week_reset: 'Новий тиждень — рахунок скинуто!',
@@ -4197,15 +4203,28 @@ function _renderTournamentOverlay() {
 var _trnReward = null;
 
 function _renderClaim() {
-  var btn = document.getElementById('trn-claim-btn');
-  var fb  = document.getElementById('trn-claim-fallback');
+  var btn  = document.getElementById('trn-claim-btn');
+  var fb   = document.getElementById('trn-claim-fallback');
+  var note = document.getElementById('trn-claim-note');
   if (!btn || !fb) return;
 
   // Не в призах — не показываем ничего.
   if (!_trnReward || !_trnReward.eligible) {
     btn.style.display = 'none';
     fb.style.display = 'none';
+    if (note) note.style.display = 'none';
     return;
+  }
+
+  // Пока идёт новая неделя, приз относится к прошедшей — подписываем,
+  // иначе он читается как награда за турнир, который ещё не кончился.
+  if (note) {
+    if (_trnReward.pastWeek) {
+      note.style.display = 'block';
+      note.textContent = i18n('trn_prize_prev_week');
+    } else {
+      note.style.display = 'none';
+    }
   }
 
   if (_trnReward.link) {
