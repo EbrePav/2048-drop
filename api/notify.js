@@ -36,6 +36,13 @@ const TXT = {
       (p) => `📈 ${p.best ? `Твой рекорд — <b>${p.best}</b>.` : 'Рекорд сам себя не поставит.'}\n\nСегодня хороший день, чтобы его побить 👇`,
       (p) => `🏆 <b>Турнир недели идёт</b>\n\n${p.rank ? `Ты <b>${p.rank}-й</b> из ${p.total}.` : 'Ты ещё не в таблице.'} Успей подняться выше 👇`
     ],
+    standing: [
+      (p) => `🏆 Ты <b>${p.rank}-й</b> из ${p.total} в турнире недели\n\nДо закрытия ${p.left}. Удержишь позицию? 👇`,
+      (p) => `📊 <b>Турнирная таблица</b>\n\nТвоё место — <b>${p.rank}</b> из ${p.total}, до закрытия ${p.left} 👇`
+    ],
+    join: (p) => `🎯 <b>Тебя ещё нет в таблице недели</b>\n\nОдна партия — и ты в турнире. До закрытия ${p.left} 👇`,
+    newweek: (p) => `🏁 <b>Турнир недели закрыт</b>\n\nНовый стартует через ${p.left}. Готовься 👇`,
+    d: { d: 'дн.', h: 'ч.', m: 'мин.' },
     btn: '🎮 Играть'
   },
   uk: {
@@ -48,6 +55,13 @@ const TXT = {
       (p) => `📈 ${p.best ? `Твій рекорд — <b>${p.best}</b>.` : 'Рекорд сам себе не поставить.'}\n\nСьогодні гарний день, щоб його побити 👇`,
       (p) => `🏆 <b>Турнір тижня триває</b>\n\n${p.rank ? `Ти <b>${p.rank}-й</b> з ${p.total}.` : 'Ти ще не в таблиці.'} Встигни піднятися вище 👇`
     ],
+    standing: [
+      (p) => `🏆 Ти <b>${p.rank}-й</b> з ${p.total} у турнірі тижня\n\nДо закриття ${p.left}. Утримаєш позицію? 👇`,
+      (p) => `📊 <b>Турнірна таблиця</b>\n\nТвоє місце — <b>${p.rank}</b> з ${p.total}, до закриття ${p.left} 👇`
+    ],
+    join: (p) => `🎯 <b>Тебе ще немає в таблиці тижня</b>\n\nОдна партія — і ти в турнірі. До закриття ${p.left} 👇`,
+    newweek: (p) => `🏁 <b>Турнір тижня закрито</b>\n\nНовий стартує через ${p.left}. Готуйся 👇`,
+    d: { d: 'дн.', h: 'год.', m: 'хв.' },
     btn: '🎮 Грати'
   },
   en: {
@@ -60,9 +74,24 @@ const TXT = {
       (p) => `📈 ${p.best ? `Your best is <b>${p.best}</b>.` : "A record won't set itself."}\n\nToday's a good day to beat it 👇`,
       (p) => `🏆 <b>The weekly tournament is live</b>\n\n${p.rank ? `You're <b>#${p.rank}</b> of ${p.total}.` : "You're not on the board yet."} Climb higher 👇`
     ],
+    standing: [
+      (p) => `🏆 You're <b>#${p.rank}</b> of ${p.total} this week\n\n${p.left} until it closes. Holding your spot? 👇`,
+      (p) => `📊 <b>Tournament standings</b>\n\nYou're <b>#${p.rank}</b> of ${p.total}, ${p.left} left 👇`
+    ],
+    join: (p) => `🎯 <b>You're not on this week's board yet</b>\n\nOne round puts you in. ${p.left} until it closes 👇`,
+    newweek: (p) => `🏁 <b>This week's tournament is closed</b>\n\nA new one starts in ${p.left}. Get ready 👇`,
+    d: { d: 'd', h: 'h', m: 'm' },
     btn: '🎮 Play'
   }
 };
+
+// «2 дн.» / «18 ч.» — грубо, но человеку этого достаточно.
+function timeLeft(t, seconds) {
+  const s = Math.max(0, Number(seconds) || 0);
+  if (s >= 86400) return Math.round(s / 86400) + ' ' + t.d.d;
+  if (s >= 3600)  return Math.round(s / 3600) + ' ' + t.d.h;
+  return Math.max(1, Math.round(s / 60)) + ' ' + t.d.m;
+}
 
 function pack(lang) { return TXT[lang] || TXT.en; }
 
@@ -80,8 +109,18 @@ export function pickMessage(ctx) {
   if (ctx.rank && ctx.prevRank && ctx.rank > ctx.prevRank)
     return { key: 'overtaken', priority: 'key', text: t.overtaken(p), image: IMAGES.tournament };
 
-  // Дальше — только для тех, кто сегодня не заходил.
-  if (ctx.playedToday) return null;
+  // Активному игроку «заходи поиграть» писать незачем — он только что играл.
+  // Ему идёт то, что несёт информацию: место в таблице и сколько осталось.
+  if (ctx.playedToday) {
+    const left = timeLeft(t, ctx.isAwardDay ? ctx.secondsUntilNewWeek : ctx.secondsUntilAward);
+    if (ctx.isAwardDay)
+      return { key: 'newweek', priority: 'soft', text: t.newweek({ left }), image: IMAGES.tournament };
+    if (ctx.rank) {
+      const v = t.standing[ctx.dayIndex % t.standing.length];
+      return { key: 'standing', priority: 'soft', text: v({ rank: ctx.rank, total: ctx.total, left }), image: null };
+    }
+    return { key: 'join', priority: 'soft', text: t.join({ left }), image: null };
+  }
 
   if (ctx.daysSinceSeen >= 3)
     return { key: 'comeback', priority: 'soft', text: t.comeback(p), image: IMAGES.comeback };
@@ -178,12 +217,21 @@ async function broadcast(req, res) {
       { key: 'award',     text: t.award({ rank: 1, total: 37 }),            image: IMAGES.award },
       { key: 'lastday',   text: t.lastday({ rank: 4, total: 37 }),          image: IMAGES.tournament },
       { key: 'overtaken', text: t.overtaken({ prev: 2, rank: 6 }),          image: IMAGES.tournament },
-      { key: 'comeback',  text: t.comeback({ best: '12 480' }),             image: IMAGES.comeback }
-    ].concat(t.daily.map((f, i) => ({
-      key: 'daily' + (i + 1),
-      text: f({ best: '12 480', rank: 4, total: 37 }),
-      image: null
-    })));
+      { key: 'comeback',  text: t.comeback({ best: '12 480' }),             image: IMAGES.comeback },
+      { key: 'join',      text: t.join({ left: timeLeft(t, 172800) }),      image: null },
+      { key: 'newweek',   text: t.newweek({ left: timeLeft(t, 64800) }),     image: IMAGES.tournament }
+    ].concat(
+      t.standing.map((f, i) => ({
+        key: 'standing' + (i + 1),
+        text: f({ rank: 4, total: 37, left: timeLeft(t, 172800) }),
+        image: null
+      })),
+      t.daily.map((f, i) => ({
+        key: 'daily' + (i + 1),
+        text: f({ best: '12 480', rank: 4, total: 37 }),
+        image: null
+      }))
+    );
 
     const out = [];
     for (const s of samples) {
@@ -237,6 +285,8 @@ async function broadcast(req, res) {
       best: bestOf.get(String(id)) || null,
       isAwardDay: info.isAwardDay,
       isLastDay,
+      secondsUntilAward: info.secondsUntilAward,
+      secondsUntilNewWeek: info.secondsUntilNewWeek,
       playedToday: seen === today,
       daysSinceSeen: daysBetween(seen, today),
       dayIndex
@@ -245,13 +295,12 @@ async function broadcast(req, res) {
     // Запоминаем место — завтра по нему поймём, что игрока обошли.
     if (rank && !dryRun) await kv.set(`rank:${id}`, rank, { ex: DAY * 14 });
 
+    // Уже писали сегодня — второй раз не пишем. Заодно защита от того,
+    // что Vercel иногда запускает одно и то же расписание дважды.
+    if (notified === today) { report.skipped++; continue; }
+
     const msg = pickMessage(ctx);
     if (!msg) { report.skipped++; continue; }
-
-    // Активным — только важное и не чаще раза в два дня.
-    if (ctx.playedToday) {
-      if (msg.priority !== 'key' || daysBetween(notified, today) < 2) { report.skipped++; continue; }
-    }
 
     pending.push({ id, msg, lang: ctx.lang });
   }
