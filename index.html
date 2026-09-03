@@ -1425,7 +1425,7 @@ const I18N = {
     trn_new_week: 'New tournament starts in',
     trn_prize_note: '🔥 Battle is on — current top this week',
     trn_claim: '🎁 Claim your prize',
-    trn_claim_ask_mod: (m)=>'You won a prize! Message '+m+' to receive your gift',
+    trn_claim_ask_mod: (m,r)=>'You finished #'+r+'! Message '+m+' to receive your gift',
     trn_prize_prev_week: '🏆 Prize from last week',
     trn_prize_for_week: (r)=>'🏆 Prize for '+r,
     trn_prize_until: 'Claim within:',
@@ -1549,7 +1549,7 @@ const I18N = {
     trn_new_week: 'Новый турнир через',
     trn_prize_note: '🔥 Битва в разгаре — текущий топ недели',
     trn_claim: '🎁 Забрать приз',
-    trn_claim_ask_mod: (m)=>'Ты в призах! Напиши '+m+' — передадим подарок',
+    trn_claim_ask_mod: (m,r)=>'Ты занял '+r+'-е место! Напиши '+m+' — передадим подарок',
     trn_prize_prev_week: '🏆 Приз за прошлую неделю',
     trn_prize_for_week: (r)=>'🏆 Приз за неделю '+r,
     trn_prize_until: 'Успей забрать:',
@@ -1674,7 +1674,7 @@ const I18N = {
     trn_new_week: 'Новий турнір через',
     trn_prize_note: '🔥 Битва в розпалі — поточний топ тижня',
     trn_claim: '🎁 Забрати приз',
-    trn_claim_ask_mod: (m)=>'Ти в призах! Напиши '+m+' — передамо подарунок',
+    trn_claim_ask_mod: (m,r)=>'Ти зайняв '+({1:'1-ше',2:'2-ге',3:'3-тє',4:'4-те',5:'5-те'}[r]||r+'-те')+' місце! Напиши '+m+' — передамо подарунок',
     trn_prize_prev_week: '🏆 Приз за минулий тиждень',
     trn_prize_for_week: (r)=>'🏆 Приз за тиждень '+r,
     trn_prize_until: 'Встигни забрати:',
@@ -4288,7 +4288,7 @@ function _renderClaim() {
     // Победитель есть, а ссылку положить не успели — отправляем к модератору.
     btn.style.display = 'none';
     fb.style.display = 'block';
-    fb.textContent = i18n('trn_claim_ask_mod', _trnReward.moderator || '@Midnightvv');
+    fb.textContent = i18n('trn_claim_ask_mod', _trnReward.moderator || '@Midnightvv', _trnReward.rank || 1);
   }
 }
 
