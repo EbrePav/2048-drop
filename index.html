@@ -447,6 +447,22 @@ html.tg-layout-ready #app{ opacity:1; transition:opacity .12s ease; }
   max-height:90vh;overflow-y:auto;}
 #tournament-card::-webkit-scrollbar{width:0;}
 .trn-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.trn-title-row{display:flex;align-items:center;gap:8px;min-width:0;}
+.trn-info-btn{flex:none;width:19px;height:19px;border-radius:50%;padding:0;cursor:pointer;
+  background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.22);
+  color:rgba(255,255,255,.65);font-family:Georgia,serif;font-style:italic;font-size:12px;
+  font-weight:700;line-height:1;display:flex;align-items:center;justify-content:center;}
+.trn-info-btn.on{background:rgba(41,182,246,0.22);border-color:rgba(41,182,246,.55);color:#7fd3ff;}
+.trn-info{margin:-6px 0 14px;padding:12px 13px;border-radius:14px;
+  background:rgba(255,255,255,0.045);border:1px solid rgba(255,255,255,0.08);}
+.trn-info-row{display:flex;gap:9px;align-items:flex-start;font-size:12px;line-height:1.4;
+  color:rgba(255,255,255,.72);}
+.trn-info-row+.trn-info-row{margin-top:8px;}
+.trn-info-row i{flex:none;font-style:normal;width:16px;text-align:center;}
+.trn-claim-done{display:block;width:100%;padding:11px;text-align:center;cursor:pointer;
+  background:rgba(76,175,80,0.10);border:1px solid rgba(76,175,80,0.40);border-radius:12px;
+  color:#8bc98e;font-size:13px;}
+.trn-claim-done span{color:rgba(255,255,255,.45);font-size:12px;}
 .trn-title{font-size:18px;font-weight:800;color:#fff;}
 .trn-close{background:none;border:none;color:rgba(255,255,255,.5);font-size:22px;cursor:pointer;padding:4px 8px;font-family:inherit;}
 .trn-timer-big{text-align:center;font-size:13px;color:rgba(255,255,255,.6);margin-bottom:16px;}
@@ -927,10 +943,14 @@ html.macbook-tg .daily-bonus-icon{
 <div id="tournament-overlay">
   <div id="tournament-card">
     <div class="trn-header">
-      <div class="trn-title" id="trn-title-text"></div>
+      <div class="trn-title-row">
+        <div class="trn-title" id="trn-title-text"></div>
+        <button class="trn-info-btn" id="trn-info-btn" onclick="_toggleTrnInfo()">i</button>
+      </div>
       <button class="trn-close" onclick="closeTournament()">✕</button>
     </div>
     <div class="trn-timer-big" id="trn-timer-big"></div>
+    <div class="trn-info" id="trn-info" style="display:none;"></div>
     <div id="trn-award-banner" class="trn-award-banner" style="display:none;">
       <h2 id="trn-congrats-text"></h2>
       <p id="trn-congrats-sub-text"></p>
@@ -941,6 +961,7 @@ html.macbook-tg .daily-bonus-icon{
       <div class="trn-prize-week" id="trn-prize-week"></div>
       <button class="trn-claim-btn" id="trn-claim-btn" style="display:none;" onclick="claimTournamentReward()"></button>
       <div class="trn-claim-fallback" id="trn-claim-fallback" style="display:none;" onclick="_openModerator()"></div>
+      <div class="trn-claim-done" id="trn-claim-done" style="display:none;" onclick="claimTournamentReward()"></div>
       <div class="trn-prize-timer" id="trn-prize-timer"></div>
     </div>
   </div>
@@ -1430,6 +1451,16 @@ const I18N = {
     trn_prize_for_week: (r)=>'🏆 Prize for '+r,
     trn_prize_until: 'Claim within:',
     trn_prize_last_day: 'Last day:',
+    trn_info_title: 'How the tournament works',
+    trn_info: (n)=>[
+      ['🗓','Runs Monday to Saturday. Sunday is award day.'],
+      ['🥇','Prize places: '+n+'. The week\'s best scores win.'],
+      ['🎁','Winners receive a Telegram gift.'],
+      ['🎮','Nothing extra to do — your best score of the week enters the board by itself.'],
+      ['⏳','Prizes can be claimed for a week after award day.']
+    ],
+    trn_claim_done: '✅ Prize received',
+    trn_claim_reopen: 'open again',
     trn_empty: 'No scores yet this week',
     trn_close: 'Close',
     trn_week_reset: 'New week — score reset!',
@@ -1554,6 +1585,16 @@ const I18N = {
     trn_prize_for_week: (r)=>'🏆 Приз за неделю '+r,
     trn_prize_until: 'Успей забрать:',
     trn_prize_last_day: 'Последний день:',
+    trn_info_title: 'Как устроен турнир',
+    trn_info: (n)=>[
+      ['🗓','Турнир идёт с понедельника по субботу. Воскресенье — день награждения.'],
+      ['🥇','Призовых мест: '+n+'. Побеждают лучшие результаты недели.'],
+      ['🎁','Победители получают подарок Telegram.'],
+      ['🎮','Отдельно ничего делать не нужно — твой лучший результат попадает в таблицу сам.'],
+      ['⏳','Забрать приз можно в течение недели после награждения.']
+    ],
+    trn_claim_done: '✅ Приз получен',
+    trn_claim_reopen: 'открыть ещё раз',
     trn_empty: 'Пока нет результатов этой недели',
     trn_close: 'Закрыть',
     trn_week_reset: 'Новая неделя — счёт сброшен!',
@@ -1679,6 +1720,16 @@ const I18N = {
     trn_prize_for_week: (r)=>'🏆 Приз за тиждень '+r,
     trn_prize_until: 'Встигни забрати:',
     trn_prize_last_day: 'Останній день:',
+    trn_info_title: 'Як влаштований турнір',
+    trn_info: (n)=>[
+      ['🗓','Турнір триває з понеділка по суботу. Неділя — день нагородження.'],
+      ['🥇','Призових місць: '+n+'. Перемагають найкращі результати тижня.'],
+      ['🎁','Переможці отримують подарунок Telegram.'],
+      ['🎮','Окремо робити нічого не треба — твій найкращий результат потрапляє в таблицю сам.'],
+      ['⏳','Забрати приз можна протягом тижня після нагородження.']
+    ],
+    trn_claim_done: '✅ Приз отримано',
+    trn_claim_reopen: 'відкрити ще раз',
     trn_empty: 'Поки немає результатів цього тижня',
     trn_close: 'Закрити',
     trn_week_reset: 'Новий тиждень — рахунок скинуто!',
@@ -4169,6 +4220,7 @@ function openTournament() {
 }
 
 function closeTournament() {
+  if (_trnInfoOpen) _toggleTrnInfo();
   document.getElementById('tournament-overlay').classList.remove('show');
   unblockBar();
 }
@@ -4221,6 +4273,23 @@ function _renderTournamentOverlay() {
 
   // Приз: что показать, решает сервер по данным таблицы (_trnReward).
   _renderClaim();
+}
+
+// Панель «как устроен турнир»: сворачиваемая, чтобы не грузить экран текстом.
+var _trnInfoOpen = false;
+function _toggleTrnInfo() {
+  var box = document.getElementById('trn-info');
+  var btn = document.getElementById('trn-info-btn');
+  if (!box) return;
+  _trnInfoOpen = !_trnInfoOpen;
+  if (btn) btn.classList.toggle('on', _trnInfoOpen);
+  if (!_trnInfoOpen) { box.style.display = 'none'; return; }
+  var n = (_trnData && _trnData.prizePlaces) || 3;
+  var rows = i18n('trn_info', n) || [];
+  box.innerHTML = rows.map(function(r) {
+    return '<div class="trn-info-row"><i>' + r[0] + '</i><span>' + r[1] + '</span></div>';
+  }).join('');
+  box.style.display = 'block';
 }
 
 // Состояние приза текущего игрока. null — ещё не спрашивали.
@@ -4277,6 +4346,23 @@ function _renderClaim() {
     wk.textContent = range ? i18n('trn_prize_for_week', range) : i18n('trn_prize_prev_week');
   }
 
+  var done = document.getElementById('trn-claim-done');
+
+  // Приз уже забран: кнопку убираем, но ссылку оставляем доступной —
+  // вдруг человек не довёл дело до конца и захочет открыть ещё раз.
+  if (_trnReward.claimed && _trnReward.link) {
+    btn.style.display = 'none';
+    fb.style.display = 'none';
+    if (done) {
+      done.style.display = 'block';
+      done.innerHTML = i18n('trn_claim_done') + ' · <span>' + i18n('trn_claim_reopen') + '</span>';
+    }
+    _trnPrizeUntil = 0;   // срок больше не имеет значения
+    _renderPrizeTimer();
+    return;
+  }
+  if (done) done.style.display = 'none';
+
   _trnPrizeUntil = _trnReward.claimUntil ? Date.parse(_trnReward.claimUntil) : 0;
   _renderPrizeTimer();
 
@@ -4318,6 +4404,18 @@ function claimTournamentReward() {
     tg.openLink(_trnReward.link);
   } else {
     window.open(_trnReward.link, '_blank');
+  }
+
+  // Отмечаем на сервере, что приз забран, иначе кнопка висела бы всю неделю
+  // и после получения подарка.
+  if (!_trnReward.claimed && tg && tg.initData) {
+    fetch('/api/tournament', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'reward_claimed', initData: tg.initData })
+    }).catch(function(){});
+    _trnReward.claimed = true;
+    _renderClaim();
   }
 }
 

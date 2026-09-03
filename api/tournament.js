@@ -34,6 +34,7 @@ export default async function handler(req, res) {
         success: true,
         ...info,
         players: board,
+        prizePlaces: PRIZE_PLACES,
         resetVersion
       });
     } catch (err) {
@@ -107,7 +108,9 @@ export default async function handler(req, res) {
               userId: p.userId,
               name: p.name,
               score: p.score,
-              link: (rewards[i] && rewards[i].link) || null
+              link: (rewards[i] && rewards[i].link) || null,
+              claimed: !!(rewards[i] && rewards[i].claimedAt),
+              delivered: !!(rewards[i] && rewards[i].delivered)
             }))
           });
         }
@@ -184,8 +187,36 @@ export default async function handler(req, res) {
           claimUntil: getClaimDeadline().toISOString(),
           link: (reward && reward.link) || null,
           note: (reward && reward.note) || '',
+          claimed: !!(reward && reward.claimedAt),
           moderator: MODERATOR
         });
+      } catch (err) {
+        return res.status(500).json({ error: err.message });
+      }
+    }
+
+    // Победитель открыл ссылку — запоминаем, чтобы не показывать кнопку вечно.
+    if (req.body.action === 'reward_claimed') {
+      try {
+        const verification = verifyInitData(req.body.initData);
+        if (!verification.ok) {
+          return res.status(403).json({ error: 'Unauthorized: ' + verification.error });
+        }
+        const uid = verification.userId;
+        const key = getAwardWeekKey();
+        const board = (await kv.get(key)) || [];
+        const rank = board.findIndex(p => String(p.userId) === uid) + 1;
+        if (!rank || rank > PRIZE_PLACES) {
+          return res.status(200).json({ success: true, eligible: false });
+        }
+
+        const reward = (await kv.get(`reward:${key}:${uid}`)) || {};
+        if (!reward.claimedAt) {
+          await kv.set(`reward:${key}:${uid}`, {
+            ...reward, claimedAt: new Date().toISOString()
+          }, { ex: 60 * 60 * 24 * 30 });
+        }
+        return res.status(200).json({ success: true, claimed: true });
       } catch (err) {
         return res.status(500).json({ error: err.message });
       }
