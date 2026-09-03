@@ -1,6 +1,6 @@
 import { kv } from '@vercel/kv';
 import { verifyInitData } from './_verify.js';
-import { getWeekInfo, getAwardWeekKey } from './_week.js';
+import { getWeekInfo, getAwardWeekKey, getAwardWeekInfo, getClaimDeadline } from './_week.js';
 
 // Сколько мест получают призы и к кому идти, если ссылку не положили вовремя.
 const PRIZE_PLACES = Number(process.env.TOURNAMENT_PRIZE_PLACES || 3);
@@ -179,6 +179,9 @@ export default async function handler(req, res) {
           // Вне дня награждения приз относится к прошедшей неделе, а на экране
           // висит таблица текущей — без пометки это сбивает с толку.
           pastWeek: !getWeekInfo().isAwardDay,
+          weekFrom: getAwardWeekInfo().mondayIso,
+          weekTo: getAwardWeekInfo().saturdayIso,
+          claimUntil: getClaimDeadline().toISOString(),
           link: (reward && reward.link) || null,
           note: (reward && reward.note) || '',
           moderator: MODERATOR

@@ -59,9 +59,20 @@ export function daysBetween(isoDayA, isoDayB) {
 // Неделя, по итогам которой сейчас выдаются призы.
 // В воскресенье это только что закрывшаяся неделя; в будни — предыдущая,
 // чтобы победитель успел забрать подарок в течение следующей недели.
-export function getAwardWeekKey(date = new Date()) {
+export function getAwardWeekInfo(date = new Date()) {
   const info = getWeekInfo(date);
-  if (info.isAwardDay) return info.weekKey;
+  if (info.isAwardDay) return info;
   const prevSunday = new Date(Date.parse(info.mondayIso) - 86400000);
-  return getWeekInfo(prevSunday).weekKey;
+  return getWeekInfo(prevSunday);
+}
+
+export function getAwardWeekKey(date = new Date()) {
+  return getAwardWeekInfo(date).weekKey;
+}
+
+// До какого момента победитель может забрать приз: день награждения плюс
+// следующая неделя. Дальше место занимают победители новой недели.
+export function getClaimDeadline(date = new Date()) {
+  const aw = getAwardWeekInfo(date);
+  return new Date(Date.parse(aw.mondayIso) + 13 * 86400000);
 }
