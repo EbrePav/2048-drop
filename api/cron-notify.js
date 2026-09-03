@@ -107,13 +107,16 @@ async function send(botToken, chatId, msg, btn) {
 export default async function handler(req, res) {
   // Vercel Cron присылает Authorization: Bearer $CRON_SECRET.
   // Тот же секрет можно передать вручную для проверки: ?key=<secret>
+  // Без секрета эндпоинт закрыт наглухо: открытая рассылка по своим игрокам —
+  // это чужая кнопка «спам» на твоей аудитории.
   const secret = process.env.CRON_SECRET;
-  if (secret) {
-    const auth = req.headers.authorization || '';
-    const viaQuery = req.query && req.query.key;
-    if (auth !== `Bearer ${secret}` && viaQuery !== secret) {
-      return res.status(401).json({ error: 'Unauthorized' });
-    }
+  if (!secret) {
+    return res.status(503).json({ error: 'CRON_SECRET is not set — broadcast disabled' });
+  }
+  const auth = req.headers.authorization || '';
+  const viaQuery = req.query && req.query.key;
+  if (auth !== `Bearer ${secret}` && viaQuery !== secret) {
+    return res.status(401).json({ error: 'Unauthorized' });
   }
 
   const botToken = process.env.TELEGRAM_BOT_TOKEN;
