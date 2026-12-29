@@ -12,7 +12,7 @@
 *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none;touch-action:manipulation;}
 html,body{background:#1a1f2e;height:100%;min-height:100%;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
 #app{overflow:hidden;-webkit-user-select:none;-webkit-touch-callout:none;min-height:100svh;display:flex;flex-direction:column;background:#1a1f2e url('/background.png') center/cover no-repeat fixed;}
-#app{display:flex;flex-direction:column;align-items:center;padding:0 8px 4px;font-family:sans-serif;max-width:min(100%, 480px);width:100%;margin:0 auto;position:relative;left:0;top:0;}
+#app{display:flex;flex-direction:column;align-items:center;padding:0 8px 4px;font-family:inherit;max-width:min(100%, 480px);width:100%;margin:0 auto;position:relative;left:0;top:0;}
 html.ios, html.ios body, html.ios #app, html.ios canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;}
 html.macbook-tg body{align-items:center;}
 
@@ -69,40 +69,6 @@ canvas{display:block;border-radius:16px;border:1.5px solid rgba(255,255,255,0.1)
   align-items:center;
   justify-content:center;
   margin-top:calc(var(--cell-size) * 0.10);
-}
-#daily-bonus-card{
-  width:100%;
-  min-height:calc(var(--cell-size) * 1.00);
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:calc(var(--cell-size) * 0.13);
-  padding:calc(var(--cell-size) * 0.15) calc(var(--cell-size) * 0.20);
-  background:linear-gradient(135deg,rgba(30,60,30,0.85),rgba(20,50,40,0.9));
-  border:1.5px solid rgba(76,175,80,0.45);
-  border-radius:16px;
-  cursor:pointer;
-  box-shadow:0 4px 20px rgba(76,175,80,0.15), 0 2px 8px rgba(0,0,0,0.3);
-  backdrop-filter:blur(8px);
-}
-#daily-bonus-card:active{opacity:0.85;}
-#daily-bonus-card.claimed{
-  background:linear-gradient(135deg,rgba(20,25,40,0.85),rgba(18,22,38,0.9));
-  border-color:rgba(255,255,255,0.1);
-  box-shadow:0 4px 16px rgba(0,0,0,0.25);
-}
-.daily-bonus-left{display:flex;align-items:center;gap:calc(var(--cell-size) * 0.13);min-width:0;}
-.daily-bonus-icon{
-  width:clamp(28px, calc(var(--cell-size) * 0.63), 40px);height:clamp(28px, calc(var(--cell-size) * 0.63), 40px);border-radius:12px;
-  display:flex;align-items:center;justify-content:center;
-  background:rgba(255,255,255,0.08);font-size:clamp(16px, calc(var(--cell-size) * 0.36), 22px);flex-shrink:0;
-}
-.daily-bonus-title{font-size:clamp(11px, calc(var(--cell-size) * 0.22), 14px);font-weight:600;color:#fff;line-height:1.12;}
-.daily-bonus-sub{font-size:clamp(9px, calc(var(--cell-size) * 0.16), 11px);color:#9fb2cb;line-height:1.15;margin-top:2px;}
-.daily-bonus-pill{
-  padding:calc(var(--cell-size) * 0.10) calc(var(--cell-size) * 0.17);border-radius:999px;
-  background:rgba(76,175,80,0.28);color:#a8f0aa;font-size:clamp(9px, calc(var(--cell-size) * 0.18), 12px);font-weight:700;white-space:nowrap;
-  border:1px solid rgba(76,175,80,0.4);box-shadow:0 0 8px rgba(76,175,80,0.2);
 }
 .daily-days{
   display:grid;
@@ -285,23 +251,11 @@ body.free-power-focus .pwr.active .pwr-cost{
   .pwr-cost{font-size:9px;}
   #pause-btn-bottom{min-height:50px;min-width:50px;display:flex;align-items:center;justify-content:center;font-size:22px;}
   #daily-bonus-slot{margin-top:4px;}
-  #daily-bonus-card{min-height:50px;padding:8px 12px;}
 }
-  #daily-bonus-card{min-height:56px;padding:8px 10px;}
-  .daily-bonus-icon{width:34px;height:34px;font-size:20px;}
-  .daily-bonus-title{font-size:12px;}
-  .daily-bonus-sub{font-size:9px;}
-}
-
-
 @media(min-width:600px){
   #bottom-bar{margin-top:3px;gap:3px;}
   .pwr{min-height:46px;}
   #pause-btn-bottom{min-height:46px;min-width:46px;}
-  #daily-bonus-card{min-height:52px;padding:7px 9px;}
-  .daily-bonus-icon{width:30px;height:30px;font-size:18px;}
-  .daily-bonus-title{font-size:11px;}
-  .daily-bonus-sub{font-size:8px;}
 }
 
 
@@ -415,16 +369,6 @@ html.tg-layout-ready #app{ opacity:1; transition:opacity .12s ease; }
 .ob-btn-next:hover{opacity:.9;transform:scale(1.03);}
 
 /* ── TOURNAMENT ─────────────────────────────────────────── */
-#tournament-tab{
-  position:absolute;right:-58px;top:calc(var(--cell-size) / 2 - 53px);
-  z-index:90;display:flex;flex-direction:column;align-items:center;
-  cursor:pointer;gap:0;-webkit-tap-highlight-color:transparent;
-}
-#tournament-tab img{width:116px;height:116px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.6));}
-#tournament-tab #tournament-timer{margin-top:-28px;}
-#tournament-timer{font-size:10px;font-weight:700;color:#fff;text-align:center;
-  background:rgba(0,0,0,.55);border-radius:6px;padding:2px 5px;line-height:1.3;
-  text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:normal;}
 @keyframes trnShake{
   0%,100%{transform:rotate(0deg);}
   15%{transform:rotate(-12deg);}
@@ -434,7 +378,6 @@ html.tg-layout-ready #app{ opacity:1; transition:opacity .12s ease; }
   75%{transform:rotate(-4deg);}
   90%{transform:rotate(4deg);}
 }
-#tournament-tab.shake img{animation:trnShake .6s ease;}
 #tournament-overlay{display:none;position:fixed;inset:0;z-index:500;
   background:#050B1E;backdrop-filter:blur(8px);
   flex-direction:column;align-items:center;justify-content:center;
@@ -584,30 +527,10 @@ html.tg-layout-ready #app{ opacity:1; transition:opacity .12s ease; }
     margin-top:calc(var(--cell-size) * 0.06) !important;
   }
 
-  #daily-bonus-card{
-    min-height:calc(var(--cell-size) * 0.82) !important;
-    padding:calc(var(--cell-size) * 0.11) calc(var(--cell-size) * 0.16) !important;
-    gap:calc(var(--cell-size) * 0.09) !important;
-  }
 
-  .daily-bonus-icon{
-    width:clamp(24px, calc(var(--cell-size) * 0.52), 34px) !important;
-    height:clamp(24px, calc(var(--cell-size) * 0.52), 34px) !important;
-    font-size:clamp(14px, calc(var(--cell-size) * 0.28), 18px) !important;
-  }
 
-  .daily-bonus-title{
-    font-size:clamp(10px, calc(var(--cell-size) * 0.18), 13px) !important;
-  }
 
-  .daily-bonus-sub{
-    font-size:clamp(8px, calc(var(--cell-size) * 0.14), 10px) !important;
-  }
 
-  .daily-bonus-pill{
-    font-size:clamp(8px, calc(var(--cell-size) * 0.14), 11px) !important;
-    padding:calc(var(--cell-size) * 0.07) calc(var(--cell-size) * 0.12) !important;
-  }
 }
 
 
@@ -666,18 +589,8 @@ html.tg-layout-ready #app{ opacity:1; transition:opacity .12s ease; }
     margin-top:calc(var(--cell-size) * 0.06) !important;
   }
 
-  #daily-bonus-card{
-    min-height:calc(var(--cell-size) * 0.78) !important;
-    padding:calc(var(--cell-size) * 0.10) calc(var(--cell-size) * 0.16) !important;
-  }
 
-  .daily-bonus-title{
-    font-size:clamp(10px, calc(var(--cell-size) * 0.18), 12px) !important;
-  }
 
-  .daily-bonus-sub{
-    font-size:clamp(8px, calc(var(--cell-size) * 0.14), 10px) !important;
-  }
 }
 
 html.macbook-tg #app{
@@ -691,24 +604,6 @@ html.macbook-tg #daily-bonus-slot{
   max-width:calc(5 * var(--cell-size, 60px) + 10px) !important;
   width:100% !important;
   margin-top:calc(var(--cell-size) * 0.18) !important;
-}
-html.macbook-tg #daily-bonus-card{
-  padding: calc(var(--cell-size) * 0.13) calc(var(--cell-size) * 0.17) !important;
-}
-html.macbook-tg .daily-bonus-title{
-  font-size:clamp(11px, calc(var(--cell-size) * 0.20), 13px) !important;
-}
-html.macbook-tg .daily-bonus-sub{
-  font-size:clamp(9px, calc(var(--cell-size) * 0.15), 10px) !important;
-}
-html.macbook-tg .daily-bonus-pill{
-  font-size:clamp(9px, calc(var(--cell-size) * 0.16), 11px) !important;
-  padding:calc(var(--cell-size) * 0.09) calc(var(--cell-size) * 0.15) !important;
-}
-html.macbook-tg .daily-bonus-icon{
-  width:clamp(26px, calc(var(--cell-size) * 0.58), 36px) !important;
-  height:clamp(26px, calc(var(--cell-size) * 0.58), 36px) !important;
-  font-size:clamp(14px, calc(var(--cell-size) * 0.32), 18px) !important;
 }
 
 
@@ -794,6 +689,75 @@ html.macbook-tg .daily-bonus-icon{
   animation:spin 0.9s linear infinite;
 }
 @keyframes spin{to{transform:rotate(360deg);}}
+
+/* ── КАРТОЧКИ ПОД ПОЛЕМ: бонус · задания · турнир ── */
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;}
+#daily-bonus-slot{align-items:stretch;gap:max(5px, calc(var(--cell-size) * 0.10));}
+.hc{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:clamp(3px, calc(var(--cell-size) * 0.08), 6px);padding:6px clamp(4px, calc(var(--cell-size) * 0.10), 8px);
+  border-radius:14px;border:1.5px solid rgba(255,255,255,0.12);background:rgba(16,14,36,0.82);cursor:pointer;color:#fff;font-family:inherit;text-align:left;}
+.hc:active{transform:scale(.97);}
+.hc-ic{flex:none;width:clamp(17px, calc(var(--cell-size) * 0.42), 28px);height:30px;display:flex;align-items:center;justify-content:center;font-size:clamp(15px, calc(var(--cell-size) * 0.34), 22px);line-height:1;}
+.hc-ic img{width:124%;height:auto;margin:0 -12%;filter:brightness(1.35);object-fit:contain;}
+.hc-tx{min-width:0;flex:1;}
+.hc-t{font-size:clamp(9px, calc(var(--cell-size) * 0.185), 12px);font-weight:600;color:#cfd6e6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.hc-s{font-size:clamp(10.5px, calc(var(--cell-size) * 0.215), 14px);font-weight:700;color:#fff;white-space:nowrap;font-variant-numeric:tabular-nums;margin-top:1px;}
+.hc.ready{border-color:rgba(94,214,112,.75);background:rgba(24,62,38,0.88);}
+.hc.ready .hc-s{color:#8ff0a4;}
+.hc.ready::after{content:'';position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#ff5252;border:2px solid #15122b;}
+#tournament-tab.shake img{animation:trnShake .6s ease;}
+
+/* ── ОКНА ЗАДАНИЙ, ДРУЗЕЙ, ТЕМ ── */
+#quests-overlay,#friends-overlay{background:#050B1E;}
+#quest-list,#friends-body{width:100%;display:flex;flex-direction:column;gap:8px;min-height:0;overflow-y:auto;}
+.quest{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:rgba(255,255,255,.06);}
+.quest.chest{background:rgba(249,168,37,.12);border:1px solid rgba(249,168,37,.4);}
+.quest.done{opacity:.55;}
+.quest-ic{font-size:22px;flex:none;}
+.quest-main{flex:1;min-width:0;}
+.quest-name{font-size:13px;font-weight:600;color:#fff;line-height:1.25;}
+.quest-bar{height:6px;border-radius:3px;background:rgba(255,255,255,.12);margin-top:6px;overflow:hidden;}
+.quest-bar i{display:block;height:100%;border-radius:3px;background:#29b6f6;}
+.quest.chest .quest-bar i{background:#f9a825;}
+.quest-num{font-size:11px;color:#a9b4c6;margin-top:3px;font-variant-numeric:tabular-nums;}
+.quest-btn{flex:none;min-width:66px;min-height:38px;border:none;border-radius:10px;background:#43a047;color:#fff;font:700 13px inherit;font-family:inherit;cursor:pointer;}
+.quest-btn:disabled{background:rgba(255,255,255,.1);color:#c3ccda;}
+.empty-note{text-align:center;color:#a9b4c6;font-size:13px;padding:20px;}
+.fr-row{display:flex;gap:10px;align-items:center;padding:11px;border-radius:12px;background:rgba(255,255,255,.06);font-size:13px;line-height:1.4;color:#dbe2ee;}
+.fr-row span{font-size:20px;flex:none;}
+.fr-row b{color:#ffd54f;}
+.fr-row.hot{background:rgba(255,112,67,.14);border:1px solid rgba(255,112,67,.45);}
+.fr-count{text-align:center;font-size:13px;color:#a9b4c6;}
+.fr-count b{color:#fff;font-size:18px;margin-right:6px;}
+#challenge-tag{color:#ffab91;font-weight:600;white-space:nowrap;}
+.shop-tabs{display:flex;width:100%;gap:4px;padding:4px;border-radius:12px;background:rgba(255,255,255,.07);}
+.shop-tabs button{flex:1;min-height:36px;border:none;border-radius:9px;background:none;color:#b8c2d3;font-size:13px;font-weight:600;font-family:inherit;cursor:pointer;}
+.shop-tabs button.on{background:#2b3f63;color:#fff;}
+#theme-items{display:none;width:100%;grid-template-columns:1fr;gap:8px;overflow-y:auto;min-height:0;}
+.theme-card{padding:7px;border-radius:14px;border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);cursor:pointer;font-family:inherit;color:#fff;}
+.theme-card.on{border-color:#29b6f6;}
+.theme-card canvas{width:100%;max-width:248px;height:auto;margin:0 auto;border:none;box-shadow:none;}
+.theme-row{display:flex;justify-content:space-between;align-items:center;margin-top:5px;padding:0 4px;font-size:13px;font-weight:600;}
+.theme-row b{font-size:12px;color:#9fb0c8;}
+.theme-row b.on{color:#4fc3f7;}.theme-row b.buy{color:#ffd54f;}.theme-row b.own{color:#8ff0a4;}
+
+/* ── ЯРКИЙ МОМЕНТ ── */
+#moment{position:absolute;left:0;right:0;top:34%;z-index:15;display:none;flex-direction:column;align-items:center;pointer-events:none;text-align:center;}
+#moment.show{display:flex;animation:momentIn 1.5s ease both;}
+#moment b{font-size:calc(var(--cell-size) * 1.05);font-weight:900;line-height:1.05;color:#fff;text-shadow:0 0 22px var(--mc),0 3px 0 rgba(0,0,0,.35);}
+#moment span{margin-top:4px;padding:5px 14px;border-radius:20px;background:rgba(10,8,25,.82);color:#ffd54f;font-size:15px;font-weight:700;}
+@keyframes momentIn{0%{opacity:0;transform:scale(.4);}16%{opacity:1;transform:scale(1.12);}26%{transform:scale(1);}76%{opacity:1;transform:scale(1);}100%{opacity:0;transform:scale(1.04) translateY(-14px);}}
+@media (prefers-reduced-motion:reduce){#moment.show{animation-name:none;}#tournament-tab.shake img{animation:none;}}
+
+/* ── ЧИТАЕМОСТЬ ── */
+#app{background-image:linear-gradient(rgba(10,8,26,.42),rgba(10,8,26,.42)),url('/background.png') !important;}
+#score-main{font-weight:800 !important;font-variant-numeric:tabular-nums;}
+#throws-label{color:#c9d1e0;}
+.pwr{background:rgba(16,14,36,0.78);}
+.pwr-cost{white-space:nowrap;letter-spacing:-.2px;font-size:clamp(8px, calc(var(--cell-size) * 0.17), 11px) !important;font-weight:600;}
+.pwr-cost.red{color:#ff9a9a;}.pwr-cost.green{color:#8ff0a4;}
+.modal-title{font-weight:700;text-align:center;}
+.modal-sub{color:#c0c9d8;}
+.modal-btn{min-height:40px;border-radius:12px;font-weight:700;}
 </style>
 </head>
 <body>
@@ -801,7 +765,7 @@ html.macbook-tg .daily-bonus-icon{
   <div class="loader-title">DROP<span>2048</span></div>
   <div class="loader-ring"></div>
 </div>
-<div id="landscape-block">↩ Поверніть телефон вертикально</div>
+<div id="landscape-block">↩ </div>
 <div id="app">
   <div id="topbar">
     <div class="gem-box" id="shop-btn" style="cursor:pointer;" title="Купить кристаллы"><span style="font-size:13px;">💎</span><div class="gem-val" id="gems-val">0</div><span style="font-size:10px;color:#4caf50;margin-left:2px;">+</span></div>
@@ -809,7 +773,7 @@ html.macbook-tg .daily-bonus-icon{
     <div class="trophy-box" id="trophy-btn"><span style="font-size:13px;">🏆</span><div class="trophy-val" id="best-val">0</div></div>
   </div>
   <div id="throws-bar-wrap">
-    <div id="throws-label"><span>Броски</span><span style="display:flex;align-items:center;gap:5px;"><span id="throws-count">80/80</span><div id="next-tile"></div></span></div>
+    <div id="throws-label"><span>Броски</span><span id="challenge-tag"></span><span style="display:flex;align-items:center;gap:5px;"><span id="throws-count">80/80</span><div id="next-tile"></div></span></div>
     <div id="throws-bar-bg"></div>
   </div>
   <div id="next-row" style="display:none;">
@@ -817,10 +781,7 @@ html.macbook-tg .daily-bonus-icon{
   </div>
   <div id="spawn-info"></div>
   <div id="canvas-wrap">
-    <div id="tournament-tab" onclick="openTournament()">
-      <img src="/tournament-icon.png" alt="Tournament">
-      <div id="tournament-timer">—</div>
-    </div>
+    <div id="moment"><b></b><span></span></div>
     <canvas id="c"></canvas>
     <div class="modal" id="overlay">
       <div class="modal-title" id="ov-title">Броски закончились!</div>
@@ -888,13 +849,16 @@ html.macbook-tg .daily-bonus-icon{
         </div>
       </div>
       <button class="modal-btn btn-green" id="go-restart" style="width:100%;">🔁 Играть заново</button>
+      <button class="modal-btn" id="go-share" style="width:100%;margin-top:4px;background:#5e4bd8;"></button>
       <button class="modal-btn btn-gray" id="go-lb" style="width:100%;margin-top:4px;">🏆 Таблица лидеров</button>
     </div>
     <!-- shop overlay -->
     <div class="modal" id="shop-overlay">
       <div class="modal-title">💎 Магазин кристаллов</div>
       <div class="modal-sub" style="margin-bottom:6px;">Покупай кристаллы за Telegram Stars ⭐</div>
+      <div class="shop-tabs"><button id="shop-tab-gems" class="on"></button><button id="shop-tab-themes"></button></div>
       <div id="shop-items" style="width:100%;display:flex;flex-direction:column;gap:8px;"></div>
+      <div id="theme-items"></div>
       <button class="modal-btn btn-gray" id="shop-close" style="width:100%;margin-top:6px;">Закрыть</button>
     </div>
 
@@ -909,6 +873,18 @@ html.macbook-tg .daily-bonus-icon{
       </div>
       <button class="modal-btn btn-gray" id="daily-close" style="width:100%;margin-top:8px;">Закрыть</button>
     </div>
+    <div class="modal" id="quests-overlay">
+      <div class="modal-title"></div>
+      <div class="modal-sub"></div>
+      <div id="quest-list"></div>
+      <button class="modal-btn btn-gray" id="quests-close"></button>
+    </div>
+    <div class="modal" id="friends-overlay">
+      <div class="modal-title"></div>
+      <div id="friends-body"></div>
+      <button class="modal-btn" id="friends-share" style="width:100%;background:#5e4bd8;"></button>
+      <button class="modal-btn btn-gray" id="friends-close"></button>
+    </div>
     <div class="modal" id="lb-overlay">
       <div class="modal-title">🏆 Таблица лидеров</div>
       <div id="lb-list"></div>
@@ -921,20 +897,13 @@ html.macbook-tg .daily-bonus-icon{
     <div class="pwr" id="pwr-swap"><div class="pwr-icon">🔄</div><div class="pwr-cost red" id="cost-swap">💎100</div></div>
     <button id="pause-btn-bottom">⏸</button>
     <div class="pwr" id="pwr-ad"><div class="pwr-icon">📺</div><div class="pwr-cost green">+25💎</div></div>
-    <div class="pwr" id="pwr-share" onclick="shareGame()"><div class="pwr-icon">🔗</div></div>
+    <div class="pwr" id="pwr-share" onclick="openFriends()"><div class="pwr-icon">👥</div><div class="pwr-cost green">+100💎</div></div>
   </div>
   
   <div id="daily-bonus-slot">
-    <div id="daily-bonus-card">
-      <div class="daily-bonus-left">
-        <div class="daily-bonus-icon">🎁</div>
-        <div>
-          <div class="daily-bonus-title">Ежедневный бонус</div>
-          <div class="daily-bonus-sub" id="daily-bonus-subline">Заходи каждый день и забирай награду</div>
-        </div>
-      </div>
-      <div class="daily-bonus-pill" id="daily-bonus-pill">Доступно</div>
-    </div>
+    <button class="hc" id="daily-bonus-card"><span class="hc-ic">🎁</span><span class="hc-tx"><div class="hc-t" id="hc-bonus-t"></div><div class="hc-s" id="daily-bonus-subline">—</div></span></button>
+    <button class="hc" id="quests-card"><span class="hc-ic">🎯</span><span class="hc-tx"><div class="hc-t" id="hc-quests-t"></div><div class="hc-s" id="quests-sub">—</div></span></button>
+    <button class="hc" id="tournament-tab"><span class="hc-ic"><img src="/tournament-icon-sm.png" alt=""></span><span class="hc-tx"><div class="hc-t" id="hc-trn-t"></div><div class="hc-s" id="tournament-timer">—</div></span></button>
   </div>
 </div>
 <div id="toast"></div>
@@ -1142,7 +1111,7 @@ setTimeout(function(){
 
   // Hide loader: wait until at least 2500ms from page load have elapsed
   var elapsed = Date.now() - window._appStartTime;
-  var remaining = Math.max(0, 2500 - elapsed);
+  var remaining = Math.max(0, 1200 - elapsed);
   setTimeout(function(){
     var ldr = document.getElementById('loader');
     if(ldr){ ldr.classList.add('hide'); setTimeout(function(){ ldr.style.display='none'; }, 500); }
@@ -1169,6 +1138,7 @@ async function shareGame(){
   const body = {
     userId: String(TG_USER.id),
     score: allTimeBest,
+    lang: LANG,
     initData: (tg && tg.initData) || ''
   };
 
@@ -1177,7 +1147,7 @@ async function shareGame(){
     try{
       const res = await fetch('/api/share', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({...body, mode:'prepared'})
+        body: JSON.stringify({...body, mode:'prepared', image: makeShareCard()})
       });
       const data = await res.json();
       if(data.success && data.id){
@@ -1203,10 +1173,8 @@ async function shareGame(){
   }catch(e){ console.warn('sendPhoto path failed:', e); }
 
   // Path C: plain text link fallback
-  const score = formatNum(allTimeBest);
-  const text = "🎮 2048 Drop — мой рекорд: " + score + "!\n\nПопробуй побить 👉 @Drop2048bot";
   if(tg && tg.openTelegramLink){
-    tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/Drop2048bot') + '&text=' + encodeURIComponent(text));
+    tg.openTelegramLink('https://t.me/share/url?url=' + encodeURIComponent('https://t.me/Drop2048bot?start=f_' + TG_USER.id) + '&text=' + encodeURIComponent(i18n('share_text', formatNum(allTimeBest))));
   }
 }
 function initAds(){
@@ -1378,7 +1346,7 @@ const I18N = {
     restart_q: 'Start over?',
     restart_sub: 'Your current progress will be lost.<br>Best score will stay saved.',
     lb_title: '🏆 Leaderboard',
-    shop_title: '💎 Gem Shop',
+    shop_title: '💎 Shop',
     shop_sub: 'Buy gems with Telegram Stars ⭐',
     lc_title: '⚠️ Board is full!',
     lc_sub: 'Choose a boost - watch an ad and continue playing.<br><span style="color:#f9a825;font-size:11px;">Once per game</span>',
@@ -1512,7 +1480,7 @@ const I18N = {
     restart_q: 'Начать заново?',
     restart_sub: 'Текущий прогресс будет потерян.<br>Рекорд сохранится.',
     lb_title: '🏆 Таблица лидеров',
-    shop_title: '💎 Магазин кристаллов',
+    shop_title: '💎 Магазин',
     shop_sub: 'Покупай кристаллы за Telegram Stars ⭐',
     lc_title: '⚠️ Поле заполнено!',
     lc_sub: 'Выбери буст - посмотри рекламу и продолжи игру.<br><span style="color:#f9a825;font-size:11px;">Один раз за всю игру</span>',
@@ -1646,7 +1614,7 @@ const I18N = {
     restart_q: 'Почати заново?',
     restart_sub: 'Поточний прогрес буде втрачено.<br>Рекорд збережеться.',
     lb_title: '🏆 Таблиця лідерів',
-    shop_title: '💎 Магазин кристалів',
+    shop_title: '💎 Магазин',
     shop_sub: 'Купуй кристали за Telegram Stars ⭐',
     lc_title: '⚠️ Поле заповнене!',
     lc_sub: 'Обери буст - подивись рекламу та продовж гру.<br><span style="color:#f9a825;font-size:11px;">Один раз за гру</span>',
@@ -1742,6 +1710,65 @@ const I18N = {
     ob_step3_desc: '3, 4 або 5 тайлів одразу — значення перемножується. Плюс бонусні кристали 💎'
   }
 };
+
+// Тексты новых экранов
+Object.assign(I18N.en,{
+  me:'you',card_bonus:'Bonus',card_quests:'Quests',card_trn:'Tournament',bonus_in:'in ',trn_done:'Results',
+  quests_title:'🎯 Daily quests',quests_sub:'New ones every day. Progress adds up across all rounds.',
+  quest_ready:(n)=>'🎯 Quest complete! Collect '+n+' 💎',quest_take:'Collect!',
+  q_throws:(n)=>'Make '+n+' throws',q_big:(n)=>'Merge 3+ tiles at once × '+n,q_combo3:(n)=>'Combo of 3 or more × '+n,
+  q_tile:(n,v)=>'Build a '+v+' tile'+(n>1?' × '+n:''),q_points:(n)=>'Score '+formatNum(n)+' points today',q_chest:(n)=>'Chest: all quests and '+n+' throws',
+  only_telegram:'Open the game in Telegram',no_connection:'No connection, try again',
+  friends_title:'👥 Play with friends',fr_btn:'⚔️ Challenge a friend',
+  fr_target:(n,s,g)=>'Beat <b>'+n+'</b>: score more than <b>'+s+'</b> in one round and get +'+g+' 💎',
+  fr_invite:(a,b,t)=>'Friend joins and makes '+t+' throws: <b>+'+a+' 💎</b> for you, <b>+'+b+' 💎</b> for them',
+  fr_challenge:(g)=>'Your friend sees your record. If they beat it, they get <b>+'+g+' 💎</b> and you get a chance for revenge',
+  fr_count:'friends joined',challenge_won:(n)=>'You beat '+n,invite_reward:(n)=>'🎁 Friend bonus: +'+n+' 💎',
+  new_tile:'New tile!',new_record:'New record!',
+  tab_gems:'💎 Gems',tab_themes:'🎨 Themes',themes_sub:'Change how the tiles look',
+  theme_classic:'Classic',theme_candy:'Candy',theme_neon:'Neon',theme_gold:'Gold',
+  theme_on:'On',theme_use:'Use',theme_confirm:(n)=>'Buy for '+n+' 💎?',theme_bought:(n)=>'🎨 '+n+' is yours!',
+  pay_wait:'Payment received, gems will arrive in a minute',pay_unavailable:'Payment is available in Telegram only',
+  rotate:'↩ Turn your phone upright',load_error:'Could not load',share_text:(s)=>'⚔️ My record in 2048 Drop: '+s+'. Can you beat it?'
+});
+Object.assign(I18N.ru,{
+  me:'ты',card_bonus:'Бонус',card_quests:'Задания',card_trn:'Турнир',bonus_in:'',trn_done:'Итоги',
+  quests_title:'🎯 Задания дня',quests_sub:'Каждый день новые. Прогресс копится за все партии.',
+  quest_ready:(n)=>'🎯 Задание выполнено! Забери '+n+' 💎',quest_take:'Забрать!',
+  q_throws:(n)=>'Сделай '+n+' бросков',q_big:(n)=>'Слей 3+ кубика разом × '+n,q_combo3:(n)=>'Комбо от 3 слияний × '+n,
+  q_tile:(n,v)=>'Собери кубик '+v+(n>1?' × '+n:''),q_points:(n)=>'Набери '+formatNum(n)+' очков за день',q_chest:(n)=>'Сундук: все задания и '+n+' бросков',
+  only_telegram:'Открой игру в Telegram',no_connection:'Нет связи, попробуй ещё раз',
+  friends_title:'👥 Игра с друзьями',fr_btn:'⚔️ Бросить вызов другу',
+  fr_target:(n,s,g)=>'Обойди <b>'+n+'</b>: набери больше <b>'+s+'</b> за партию и получи +'+g+' 💎',
+  fr_invite:(a,b,t)=>'Друг зашёл и сделал '+t+' бросков: тебе <b>+'+a+' 💎</b>, ему <b>+'+b+' 💎</b>',
+  fr_challenge:(g)=>'Друг видит твой рекорд. Побьёт — получит <b>+'+g+' 💎</b>, а ты сможешь отыграться',
+  fr_count:'друзей уже играют',challenge_won:(n)=>'Рекорд побит: '+n,invite_reward:(n)=>'🎁 Бонус за приглашение: +'+n+' 💎',
+  new_tile:'Новый кубик!',new_record:'Новый рекорд!',
+  tab_gems:'💎 Кристаллы',tab_themes:'🎨 Темы',themes_sub:'Выбери, как выглядят кубики',
+  theme_classic:'Классика',theme_candy:'Конфеты',theme_neon:'Неон',theme_gold:'Золото',
+  theme_on:'Включена',theme_use:'Включить',theme_confirm:(n)=>'Купить за '+n+' 💎?',theme_bought:(n)=>'🎨 Тема «'+n+'» твоя!',
+  pay_wait:'Оплата прошла, кристаллы придут в течение минуты',pay_unavailable:'Оплата работает только в Telegram',
+  rotate:'↩ Поверни телефон вертикально',load_error:'Не удалось загрузить',share_text:(s)=>'⚔️ Мой рекорд в 2048 Drop: '+s+'. Побьёшь?'
+});
+Object.assign(I18N.uk,{
+  me:'ти',card_bonus:'Бонус',card_quests:'Завдання',card_trn:'Турнір',bonus_in:'',trn_done:'Підсумки',
+  quests_title:'🎯 Завдання дня',quests_sub:'Щодня нові. Прогрес накопичується за всі партії.',
+  quest_ready:(n)=>'🎯 Завдання виконано! Забери '+n+' 💎',quest_take:'Забрати!',
+  q_throws:(n)=>'Зроби '+n+' кидків',q_big:(n)=>'Злий 3+ кубики разом × '+n,q_combo3:(n)=>'Комбо від 3 злиттів × '+n,
+  q_tile:(n,v)=>'Збери кубик '+v+(n>1?' × '+n:''),q_points:(n)=>'Набери '+formatNum(n)+' очок за день',q_chest:(n)=>'Скриня: всі завдання і '+n+' кидків',
+  only_telegram:'Відкрий гру в Telegram',no_connection:'Немає зв’язку, спробуй ще раз',
+  friends_title:'👥 Гра з друзями',fr_btn:'⚔️ Кинути виклик другу',
+  fr_target:(n,s,g)=>'Обійди <b>'+n+'</b>: набери більше <b>'+s+'</b> за партію й отримай +'+g+' 💎',
+  fr_invite:(a,b,t)=>'Друг зайшов і зробив '+t+' кидків: тобі <b>+'+a+' 💎</b>, йому <b>+'+b+' 💎</b>',
+  fr_challenge:(g)=>'Друг бачить твій рекорд. Поб’є — отримає <b>+'+g+' 💎</b>, а ти зможеш відігратися',
+  fr_count:'друзів уже грають',challenge_won:(n)=>'Рекорд побито: '+n,invite_reward:(n)=>'🎁 Бонус за запрошення: +'+n+' 💎',
+  new_tile:'Новий кубик!',new_record:'Новий рекорд!',
+  tab_gems:'💎 Кристали',tab_themes:'🎨 Теми',themes_sub:'Обери, який вигляд мають кубики',
+  theme_classic:'Класика',theme_candy:'Цукерки',theme_neon:'Неон',theme_gold:'Золото',
+  theme_on:'Увімкнено',theme_use:'Увімкнути',theme_confirm:(n)=>'Купити за '+n+' 💎?',theme_bought:(n)=>'🎨 Тема «'+n+'» твоя!',
+  pay_wait:'Оплата пройшла, кристали надійдуть протягом хвилини',pay_unavailable:'Оплата працює лише в Telegram',
+  rotate:'↩ Поверни телефон вертикально',load_error:'Не вдалося завантажити',share_text:(s)=>'⚔️ Мій рекорд у 2048 Drop: '+s+'. Поб’єш?'
+});
 
 function detectLanguage(){
   const tgCode = (TG_USER && TG_USER.language_code ? TG_USER.language_code : '').toLowerCase();
@@ -1893,7 +1920,7 @@ async function showLeaderboard(){
     var myId=TG_USER?String(TG_USER.id):null;
     cachedLB.forEach(function(e,i){
       var isMe=myId&&(e.userId===myId||String(e.userId)===myId);
-      var displayName=e.name||'Игрок';
+      var displayName=esc(e.name||'Player');
       var row=document.createElement('div');
       row.className='lb-row'+(isMe?' me':'');
       var medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':String(i+1);
@@ -1904,7 +1931,7 @@ async function showLeaderboard(){
       list.appendChild(row);
     });
   }).catch(function(){
-    list.innerHTML='<div style="text-align:center;color:#aaa;padding:20px;font-size:13px;">Ошибка загрузки</div>';
+    list.innerHTML='<div style="text-align:center;color:#aaa;padding:20px;font-size:13px;">'+i18n('load_error')+'</div>';
   });
 }
 
@@ -1939,6 +1966,10 @@ function startDailyResetCountdown() {
   dailyResetTimer = setInterval(() => {
     if (dailyServerStatus && dailyServerStatus.secondsUntilReset > 0) {
       dailyServerStatus.secondsUntilReset -= 1;
+      // Наступил новый день — сразу показываем новый бонус и задания.
+      if (dailyServerStatus.secondsUntilReset <= 0) {
+        setTimeout(() => syncDailyStatusFromServer().then(() => { questState(); updateDailyBonusCard(); updateQuestCard(); }), 1500);
+      }
       updateDailyBonusCard();
       const dailyOverlay = document.getElementById('daily-overlay');
       if (dailyOverlay && dailyOverlay.classList.contains('show')) {
@@ -2019,34 +2050,13 @@ function formatResetCountdown(totalSeconds){
 }
 
 function updateDailyBonusCard(){
-  const sub = document.getElementById('daily-bonus-subline');
-  const pill = document.getElementById('daily-bonus-pill');
-  const title = document.querySelector('#daily-bonus-card .daily-bonus-title');
-  if(title) title.textContent = i18n('daily_bonus_title').replace('🎁 ','');
-  if(!sub || !pill) return;
-
-  const status = getEffectiveDailyStatus();
-
-  const card = document.getElementById('daily-bonus-card');
-  if(status.canClaim){
-    const reward = status.reward || 0;
-    sub.textContent = `Забери щоденний бонус: ${reward} 💎`;
-    pill.textContent = 'Доступно';
-    pill.style.background = 'rgba(76,175,80,0.28)';
-    pill.style.color = '#a8f0aa';
-    if(card) card.classList.remove('claimed');
-  }else{
-    const countdown = dailyServerStatus && dailyServerStatus.secondsUntilReset != null
-      ? formatResetCountdown(dailyServerStatus.secondsUntilReset)
-      : '';
-    sub.textContent = countdown
-      ? `Наступна нагорода через ${countdown}`
-      : 'Нагороду вже отримано';
-    pill.textContent = 'Отримано';
-    pill.style.background = 'rgba(255,255,255,0.08)';
-    pill.style.color = '#c8d3e0';
-    if(card) card.classList.add('claimed');
-  }
+  const sub=document.getElementById('daily-bonus-subline'),card=document.getElementById('daily-bonus-card');
+  if(!sub||!card)return;
+  const status=getEffectiveDailyStatus();
+  card.classList.toggle('ready',!!status.canClaim);
+  if(status.canClaim){sub.textContent='+'+(status.reward||0)+' 💎';return;}
+  const left=dailyServerStatus&&dailyServerStatus.secondsUntilReset;
+  sub.textContent=left!=null?i18n('bonus_in')+formatResetCountdown(left).slice(0,5):'✓';
 }
 function renderDailyModal(){
   const status = getEffectiveDailyStatus();
@@ -2095,13 +2105,13 @@ function renderDailyModal(){
   claimX2Btn.textContent = i18n('daily_claim_x2_btn');
 
   if(canClaim){
-    note.textContent = `Забери щоденний бонус: ${status.reward} 💎`;
+    note.textContent = i18n('daily_note_claim');
   }else{
     const countdown = dailyServerStatus && dailyServerStatus.secondsUntilReset != null
       ? formatResetCountdown(dailyServerStatus.secondsUntilReset)
       : '';
     note.textContent = countdown
-      ? `Наступна нагорода через ${countdown}`
+      ? i18n('daily_note_wait') + ' ' + countdown
       : i18n('daily_note_wait');
   }
 }
@@ -2201,65 +2211,13 @@ function saveGems(val){
 
 async function syncGemsFromServer() {
   if (!TG_USER || !TG_USER.id) return;
-
-  try {
-    const res = await fetch(`/api/gems?userId=${TG_USER.id}`);
-    const data = await res.json();
-
-    if (data && data.success) {
-      gems = Number(data.gems) || 0;
-      saveGems(gems);
-      updateHUD();
-    }
-  } catch (e) {
-    console.log('Failed to sync gems from server:', e);
-  }
+  try { applyWallet(await apiPost('/api/gems', {action:'status'})); }
+  catch (e) { console.log('Failed to sync gems from server:', e); }
 }
 
-async function addGemsOnServer(amount) {
-  const res = await fetch('/api/gems', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      userId: LB_USER_ID,
-      action: 'add',
-      amount,
-      initData: (tg && tg.initData) || ''
-    })
-  });
-
-  const data = await res.json();
-
-  if (data && data.success) {
-    gems = Number(data.gems) || 0;
-    saveGems(gems);
-    updateHUD();
-    return data;
-  }
-
-  throw new Error((data && data.error) || 'Failed to add gems');
-}
-
-async function spendGemsOnServer(amount) {
-  const res = await fetch('/api/gems', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      userId: LB_USER_ID,
-      action: 'spend',
-      amount
-    })
-  });
-
-  const data = await res.json();
-
-  if (data && data.success) {
-    gems = Number(data.gems) || 0;
-    saveGems(gems);
-    updateHUD();
-    return data;
-  }
-
+async function spendGemsOnServer(item) {
+  const data = await apiPost('/api/gems', {action:'spend', item});
+  if (data && data.gems !== undefined) { gems = Number(data.gems) || 0; saveGems(gems); updateHUD(); }
   return data;
 }
 async function loadBestFromServer(){
@@ -2362,8 +2320,10 @@ async function syncBestScore() {
 
 // ── SAVE / RESTORE GAME STATE ─────────────────────────
 
-function saveGame(){
-  if(gameOver||!started)return;
+// turnEnd — ход доигран: только такие сохранения сервер считает ходами.
+// localOnly — кубик приземлился, но слияния ещё идут.
+function saveGame(turnEnd,localOnly){
+  if(gameOver||!started)return Promise.resolve();
   try{
     const activePiece = falling ? {
       col: falling.col,
@@ -2378,12 +2338,13 @@ function saveGame(){
 
     const payload = {
       grid,score,throws,chainDepth,
-      currentVal,best,prevPool,activePiece,pendingThrowsAd,pendingLastChance,pendingFreePower,pendingFinalGameOver,lastChanceUsed,lastChanceFree
+      currentVal,best,prevPool,activePiece,pendingThrowsAd,pendingLastChance,pendingFreePower,pendingFinalGameOver,lastChanceUsed,lastChanceFree,quests:questProg
     };
 
     localStorage.setItem(lsKey('2048_save'),JSON.stringify(payload));
-    saveGameToServer(payload);
+    if(!localOnly)return saveGameToServer(payload,turnEnd===true);
   }catch(e){}
+  return Promise.resolve();
 }
 function loadGame(){
   try{
@@ -2407,20 +2368,11 @@ function loadGame(){
 }
 function clearSave(){try{localStorage.removeItem(lsKey('2048_save'));}catch(e){}}
 
-async function saveGameToServer(state){
+async function saveGameToServer(state,turn){
   if(!TG_USER || !TG_USER.id) return;
 
   try{
-    await fetch('/api/game-state',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      keepalive:true,
-      body:JSON.stringify({
-        userId: String(TG_USER.id),
-        action:'save',
-        state
-      })
-    });
+    await apiPost('/api/game-state',{action:'save',state,turn:!!turn},{keepalive:true});
   }catch(e){
     console.log('Failed to save game state:', e);
   }
@@ -2430,8 +2382,7 @@ async function loadGameFromServer(){
   if(!TG_USER || !TG_USER.id) return null;
 
   try{
-    const res = await fetch(`/api/game-state?userId=${TG_USER.id}`);
-    const data = await res.json();
+    const data = await apiPost('/api/game-state',{action:'load'});
     return data && data.success ? data.state : null;
   }catch(e){
     console.log('Failed to load game state:', e);
@@ -2443,15 +2394,7 @@ async function clearGameFromServer(){
   if(!TG_USER || !TG_USER.id) return;
 
   try{
-    await fetch('/api/game-state',{
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      keepalive:true,
-      body:JSON.stringify({
-        userId: String(TG_USER.id),
-        action:'clear'
-      })
-    });
+    await apiPost('/api/game-state',{action:'clear'},{keepalive:true});
   }catch(e){
     console.log('Failed to clear game state:', e);
   }
@@ -2467,6 +2410,7 @@ async function saveFinalGameOverState(){
       keepalive:true,
       body:JSON.stringify({
         userId: String(TG_USER.id),
+        initData: tg.initData || '',
         action:'save',
         state:{
           grid,
@@ -2528,9 +2472,320 @@ const sndSwap=()=>{tone(880,'sine',0.09,0.18);setTimeout(()=>tone(660,'sine',0.0
 const sndGravity=()=>tone(180,'sine',0.07,0.07);
 function haptic(type='light'){if(tg&&tg.HapticFeedback){if(type==='light')tg.HapticFeedback.impactOccurred('light');else if(type==='medium')tg.HapticFeedback.impactOccurred('medium');else if(type==='heavy')tg.HapticFeedback.impactOccurred('heavy');}}
 
+// ── НОВОЕ: общие помощники ─────────────────────────────
+const FONT="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif";
+const IS_LOCAL=location.hostname==='localhost'||location.hostname==='127.0.0.1';
+function esc(s){return String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+// Запрос с подписью Telegram: сервер верит только ей.
+async function apiPost(path,body,opts){
+  const r=await fetch(path,Object.assign({
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify(Object.assign({userId:LB_USER_ID,initData:(tg&&tg.initData)||''},body))
+  },opts||{}));
+  return r.json();
+}
+// Закрыли окно — вернуть то, что было под ним.
+function restoreAfterOverlay(){
+  const show=id=>{document.getElementById(id).classList.add('show');blockBar();};
+  if(pendingFinalGameOver)show('gameover-overlay');
+  else if(pendingThrowsAd)show('overlay');
+  else if(pendingLastChance)show('lc-overlay');
+  else if(paused)show('pause-overlay');
+  else if(!started)blockBar();
+  else unblockBar();
+}
+function openModal(id){closeAllModals();document.getElementById(id).classList.add('show');blockBar();}
+function closeModal(id){document.getElementById(id).classList.remove('show');restoreAfterOverlay();}
+
+// ── ТЕМЫ КУБИКОВ ───────────────────────────────────────
+// Цены дублируют THEME_COST на сервере только для показа, списывает сервер.
+const THEMES={
+  classic:{cost:0,style:'soft',board:'rgba(14,11,31,0.78)',colors:null},
+  candy:{cost:150,style:'gloss',board:'rgba(52,18,58,0.78)',colors:[
+    ['#ffd166','#5b3a00'],['#ff8fab','#5a0f2a'],['#8ce99a','#0d4a1c'],['#7cc6fe','#0b3559'],
+    ['#cdb4ff','#36196b'],['#ff9f5a','#592400'],['#5eead4','#06443b'],['#ff6b8b','#fff'],
+    ['#a3e635','#2b4300'],['#818cf8','#fff'],['#f472d0','#fff'],['#fb7a5a','#fff']]},
+  neon:{cost:300,style:'neon',board:'rgba(4,4,14,0.9)',colors:[
+    ['#00e5ff','#00e5ff'],['#ff2bd6','#ff6be3'],['#39ff14','#7dff66'],['#ffe600','#ffee55'],
+    ['#ff5e3a','#ff8a70'],['#9d5cff','#bf94ff'],['#00ffa3','#5cffc4'],['#ff3366','#ff7a9b'],
+    ['#4d8dff','#8db6ff'],['#ffa600','#ffc14d'],['#d0ff00','#deff57'],['#ff6bff','#ff9dff']]},
+  gold:{cost:500,style:'gold',board:'rgba(18,12,4,0.86)',colors:[
+    ['#1f4e5f','#ffe9ad'],['#7a2e3b','#ffe9ad'],['#2d5a3d','#ffe9ad'],['#4b2e83','#ffe9ad'],
+    ['#8a4b16','#ffe9ad'],['#1d3a8a','#ffe9ad'],['#8c1c5a','#ffe9ad'],['#0f6b66','#ffe9ad'],
+    ['#5c5f1a','#ffe9ad'],['#9b2226','#ffe9ad'],['#3d3d4e','#ffe9ad'],['#c9921a','#2a1a00']]}
+};
+let ownedThemes=['classic'];
+let activeTheme=(()=>{try{const t=localStorage.getItem(lsKey('2048_theme'));return THEMES[t]?t:'classic';}catch(e){return 'classic';}})();
+function applyTheme(id){
+  if(!THEMES[id])return;
+  activeTheme=id;
+  try{localStorage.setItem(lsKey('2048_theme'),id);}catch(e){}
+  if(typeof grid!=='undefined'&&grid)draw();
+}
+function applyWallet(d){
+  if(!d||!d.success)return;
+  if(d.gems!==undefined){gems=Number(d.gems)||0;saveGems(gems);}
+  if(d.themes)ownedThemes=['classic'].concat(d.themes);
+  if(d.theme)applyTheme(d.theme);
+  updateHUD();
+}
+async function pickTheme(id){
+  const owned=ownedThemes.includes(id);
+  if(owned){
+    applyTheme(id);renderThemes();
+    apiPost('/api/gems',{action:'set_theme',theme:id}).catch(()=>{});
+    return;
+  }
+  if(gems<THEMES[id].cost){showToast(i18n('need_gems'));return;}
+  // Покупка в два касания: первое показывает «Купить?».
+  if(_themeAsk!==id){_themeAsk=id;renderThemes();return;}
+  _themeAsk=null;
+  try{
+    const d=await apiPost('/api/gems',{action:'buy_theme',theme:id});
+    if(d&&d.success){
+      if(!ownedThemes.includes(id))ownedThemes.push(id);
+      applyWallet(d);haptic('medium');showToast(i18n('theme_bought',i18n('theme_'+id)));
+    }else showToast(d&&d.gems!==undefined?i18n('need_gems'):i18n('error_prefix')+((d&&d.error)||i18n('unknown')));
+  }catch(e){showToast(i18n('no_connection'));}
+  renderThemes();
+}
+let _themeAsk=null;
+function renderThemes(){
+  const box=document.getElementById('theme-items');if(!box)return;
+  box.innerHTML='';
+  Object.keys(THEMES).forEach(id=>{
+    const owned=ownedThemes.includes(id),on=activeTheme===id;
+    const el=document.createElement('button');
+    el.className='theme-card'+(on?' on':'');
+    const cv=document.createElement('canvas');cv.width=248;cv.height=68;
+    const prevCtx=ctx,prevTheme=activeTheme;
+    try{
+      ctx=cv.getContext('2d');activeTheme=id;
+      ctx.fillStyle=THEMES[id].board;rr(0,0,248,68,14);ctx.fill();
+      [2,16,128,2048].forEach((v,i)=>drawTileXY(8+i*59,7,54,v,false));
+    }finally{ctx=prevCtx;activeTheme=prevTheme;}
+    const row=document.createElement('div');row.className='theme-row';
+    const nm=document.createElement('span');nm.textContent=i18n('theme_'+id);
+    const st=document.createElement('b');
+    st.textContent=on?i18n('theme_on'):owned?i18n('theme_use'):_themeAsk===id?i18n('theme_confirm',THEMES[id].cost):THEMES[id].cost+' 💎';
+    st.className=on?'on':owned?'own':gems>=THEMES[id].cost?'buy':'poor';
+    row.append(nm,st);el.append(cv,row);
+    el.addEventListener('click',()=>{if(!on)pickTheme(id);});
+    box.appendChild(el);
+  });
+}
+function shopTab(tab){
+  _themeAsk=null;
+  document.getElementById('shop-items').style.display=tab==='gems'?'flex':'none';
+  document.getElementById('theme-items').style.display=tab==='themes'?'grid':'none';
+  document.getElementById('shop-tab-gems').classList.toggle('on',tab==='gems');
+  document.getElementById('shop-tab-themes').classList.toggle('on',tab==='themes');
+  document.querySelector('#shop-overlay .modal-sub').textContent=i18n(tab==='gems'?'shop_sub':'themes_sub');
+  if(tab==='themes')renderThemes();
+}
+
+// ── ЗАДАНИЯ ДНЯ ────────────────────────────────────────
+// Список и награды приходят с сервера, прогресс копится здесь
+// и уезжает вместе с сохранением партии.
+function questToday(){return new Date().toISOString().slice(0,10);}
+function emptyQuest(day){return {day,throws:0,big:0,combo3:0,points:0,tiles:{}};}
+let questProg=(()=>{
+  try{const q=JSON.parse(localStorage.getItem(lsKey('2048_quests'))||'null');if(q&&q.day===questToday()&&q.tiles)return q;}catch(e){}
+  return emptyQuest(questToday());
+})();
+let _questSaid={};
+function questState(){
+  const day=questToday();
+  if(questProg.day!==day){
+    questProg=emptyQuest(day);_questSaid={};
+    syncDailyStatusFromServer().then(()=>{updateDailyBonusCard();updateQuestCard();});
+  }
+  return questProg;
+}
+function mergeQuestProgress(q){
+  const cur=questState();
+  if(!q||q.day!==cur.day||!q.tiles)return;
+  ['throws','big','combo3','points'].forEach(k=>{cur[k]=Math.max(cur[k],Number(q[k])||0);});
+  Object.keys(q.tiles).forEach(v=>{cur.tiles[v]=Math.max(cur.tiles[v]||0,Number(q.tiles[v])||0);});
+  getQuests().forEach(x=>{if(x.ready)_questSaid[x.id]=1;});
+}
+function getQuests(){
+  const d=dailyServerStatus;
+  if(!d||!Array.isArray(d.quests)||d.questDay!==questProg.day)return [];
+  const claimed=d.questsClaimed||[];
+  const others=d.quests.filter(q=>q.type!=='chest');
+  return d.quests.map(q=>{
+    const have=q.type==='tile'?(questProg.tiles[q.value]||0):q.type==='chest'?questProg.throws:(questProg[q.type]||0);
+    const done=claimed.includes(q.id);
+    const open=q.type!=='chest'||others.every(o=>claimed.includes(o.id));
+    return Object.assign({},q,{have:Math.min(have,q.goal),done,ready:!done&&open&&have>=q.goal});
+  });
+}
+function questTick(){
+  try{localStorage.setItem(lsKey('2048_quests'),JSON.stringify(questProg));}catch(e){}
+  const fresh=getQuests().find(q=>q.ready&&!_questSaid[q.id]);
+  if(fresh){_questSaid[fresh.id]=1;showToast(i18n('quest_ready',fresh.reward));haptic('medium');}
+  updateQuestCard();
+  if(document.getElementById('quests-overlay').classList.contains('show'))renderQuests();
+}
+function updateQuestCard(){
+  const sub=document.getElementById('quests-sub'),card=document.getElementById('quests-card');
+  if(!sub)return;
+  const list=getQuests(),ready=list.filter(q=>q.ready).length;
+  card.classList.toggle('ready',ready>0);
+  sub.textContent=!list.length?'—':ready?i18n('quest_take'):list.filter(q=>q.done).length+'/'+list.length;
+}
+function renderQuests(){
+  const box=document.getElementById('quest-list');box.innerHTML='';
+  const list=getQuests();
+  if(!list.length){box.innerHTML='<div class="empty-note">'+i18n(TG_USER?'no_connection':'only_telegram')+'</div>';return;}
+  const icon={throws:'🎯',big:'💥',combo3:'⚡',tile:'🧊',points:'📈',chest:'🎁'};
+  list.forEach(q=>{
+    const el=document.createElement('div');
+    el.className='quest'+(q.done?' done':'')+(q.type==='chest'?' chest':'');
+    el.innerHTML='<div class="quest-ic">'+icon[q.type]+'</div><div class="quest-main"><div class="quest-name">'
+      +i18n('q_'+q.type,q.goal,q.value)+'</div><div class="quest-bar"><i style="width:'+(q.have/q.goal*100)+'%"></i></div><div class="quest-num">'
+      +formatNum(q.have)+' / '+formatNum(q.goal)+'</div></div>';
+    const b=document.createElement('button');
+    b.className='quest-btn';b.disabled=!q.ready;
+    b.textContent=q.done?'✓':'+'+q.reward+' 💎';
+    if(q.ready)b.addEventListener('click',()=>{b.disabled=true;claimQuest(q);});
+    el.appendChild(b);box.appendChild(el);
+  });
+}
+async function claimQuest(q){
+  try{
+    const d=await apiPost('/api/daily',{action:'quest_claim',questId:q.id,day:questProg.day});
+    if(d&&d.success){
+      dailyServerStatus.questsClaimed=(dailyServerStatus.questsClaimed||[]).concat(q.id);
+      applyWallet(d);haptic('medium');showToast('+'+d.reward+' 💎');
+    }else showToast(i18n('error_prefix')+((d&&d.error)||i18n('unknown')));
+  }catch(e){showToast(i18n('no_connection'));}
+  renderQuests();updateQuestCard();
+}
+
+// ── ДРУЗЬЯ И ВЫЗОВЫ ────────────────────────────────────
+let friends=null,_friendBusy=false,_turnsSaved=0;
+async function syncFriends(){
+  if(!TG_USER)return;
+  try{const d=await apiPost('/api/share',{mode:'friends'});if(d&&d.success)friends=d;}catch(e){}
+  updateChallengeTag();renderFriends();
+}
+function updateChallengeTag(){
+  const el=document.getElementById('challenge-tag');if(!el)return;
+  const c=friends&&friends.challenge;
+  el.textContent=c?'⚔️ '+c.name.slice(0,14)+': '+formatNum(c.score):'';
+}
+function renderFriends(){
+  const box=document.getElementById('friends-body');if(!box)return;
+  const r=(friends&&friends.rewards)||{inviter:100,friend:50,challenge:30,turns:25};
+  const c=friends&&friends.challenge;
+  box.innerHTML=(c?'<div class="fr-row hot"><span>⚔️</span><div>'+i18n('fr_target',esc(c.name),formatNum(c.score),r.challenge)+'</div></div>':'')
+    +'<div class="fr-row"><span>🎁</span><div>'+i18n('fr_invite',r.inviter,r.friend,r.turns)+'</div></div>'
+    +'<div class="fr-row"><span>🏅</span><div>'+i18n('fr_challenge',r.challenge)+'</div></div>'
+    +'<div class="fr-count"><b>'+((friends&&friends.invited)||0)+'</b>'+i18n('fr_count')+'</div>';
+}
+function openFriends(){openModal('friends-overlay');renderFriends();syncFriends();}
+// После каждого сохранённого хода: не пора ли выдать награду.
+async function friendsTick(){
+  if(!friends||_friendBusy)return;
+  _turnsSaved++;
+  const beat=friends.challenge&&score>friends.challenge.score;
+  const invite=friends.pendingInvite&&_turnsSaved%5===0;
+  if(!beat&&!invite)return;
+  _friendBusy=true;
+  try{
+    if(beat){
+      const d=await apiPost('/api/share',{mode:'challenge'});
+      if(d&&d.beaten){
+        friends.challenge=null;
+        if(d.gems!==undefined)applyWallet(d);
+        showMoment('⚔️',i18n('challenge_won',d.name)+(d.reward?' · +'+d.reward+' 💎':''),'#ff7043');
+      }else if(d&&d.challenge===null)friends.challenge=null;
+      updateChallengeTag();
+    }
+    if(invite){
+      const d=await apiPost('/api/share',{mode:'activate'});
+      if(d&&d.success){
+        friends.pendingInvite=d.pendingInvite;
+        if(d.reward){applyWallet(d);showToast(i18n('invite_reward',d.reward));}
+      }
+    }
+  }catch(e){}
+  _friendBusy=false;
+}
+// Картинка для вызова: рекордное поле. Поле помним с того хода, где рекорд был поставлен.
+function rememberBestGrid(){
+  if(score<allTimeBest||!score)return;
+  try{localStorage.setItem(lsKey('2048_best_grid'),JSON.stringify({score,grid}));}catch(e){}
+}
+function makeShareCard(){
+  let snap=null;
+  try{snap=JSON.parse(localStorage.getItem(lsKey('2048_best_grid'))||'null');}catch(e){}
+  if(!snap||snap.score!==allTimeBest||!snap.grid)return null;
+  const cv=document.createElement('canvas');cv.width=720;cv.height=900;
+  const prev=ctx;
+  try{
+    ctx=cv.getContext('2d');
+    const g=ctx.createLinearGradient(0,0,720,900);g.addColorStop(0,'#24124f');g.addColorStop(1,'#0a1030');
+    ctx.fillStyle=g;ctx.fillRect(0,0,720,900);
+    ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#b9a8ff';ctx.font='800 30px '+FONT;ctx.fillText('DROP 2048',360,50);
+    ctx.fillStyle='#ffd54f';ctx.font='900 92px '+FONT;ctx.fillText(allTimeBest.toLocaleString('en-US').replace(/,/g,' '),360,124);
+    const s=84,x0=(720-s*COLS)/2,y0=196;
+    ctx.fillStyle=THEMES[activeTheme].board;rr(x0-10,y0-10,s*COLS+20,s*ROWS+20,20);ctx.fill();
+    for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+      ctx.fillStyle='rgba(255,255,255,0.05)';rr(x0+c*s+3,y0+r*s+3,s-6,s-6,12);ctx.fill();
+      if(snap.grid[r][c])drawTileXY(x0+c*s+3,y0+r*s+3,s-6,snap.grid[r][c],false);
+    }
+    return cv.toDataURL('image/jpeg',0.86).split(',')[1];
+  }catch(e){return null;}
+  finally{ctx=prev;}
+}
+
+// ── ЯРКИЕ МОМЕНТЫ ──────────────────────────────────────
+// Редко и коротко: новый крупный кубик (от 512) и новый рекорд, по разу за партию.
+let _momentMax=0,_recordArmed=false,_momentQueue=[],_momentOn=false;
+function armMoments(){
+  _momentMax=Math.max(256,gridMax());
+  _recordArmed=score<allTimeBest;
+}
+function showMoment(big,small,color){
+  _momentQueue.push([big,small,color]);
+  if(!_momentOn)_nextMoment();
+}
+function _nextMoment(){
+  const m=_momentQueue.shift(),el=document.getElementById('moment');
+  if(!m){_momentOn=false;el.className='';return;}
+  _momentOn=true;
+  el.querySelector('b').textContent=m[0];el.querySelector('span').textContent=m[1];
+  el.style.setProperty('--mc',m[2]);
+  el.className='';void el.offsetWidth;el.className='show';
+  haptic('heavy');sndMergeCombo(5);
+  ['#ffd54f','#ff6b8b','#7cc6fe',m[2]].forEach(col=>spawnP(canvas.width/2,canvas.height*0.42,col,9,true));
+  setTimeout(_nextMoment,1500);
+}
+function onTileMade(v,cnt){
+  const q=questState();
+  q.points+=v;
+  if(cnt>=3)q.big++;
+  q.tiles[v]=(q.tiles[v]||0)+1;
+  if(v>_momentMax){_momentMax=v;showMoment(formatNum(v),i18n('new_tile'),tc(v).bg);}
+}
+// Конец хода: одна отправка гемов и заданий вместо запроса на каждое слияние.
+let pendingGems=0;
+function flushTurn(){
+  const q=questState();
+  if(chainDepth>=3)q.combo3++;
+  rememberBestGrid();
+  questTick();
+  const n=pendingGems;pendingGems=0;
+  if(n>0&&TG_USER)apiPost('/api/gems',{action:'earn',reason:'merge',amount:n}).then(applyWallet).catch(()=>{});
+}
+
 // ── FX ─────────────────────────────────────────────────
 const COLS=5,ROWS=8,PAD=5;let CS;
-const canvas=document.getElementById('c');const ctx=canvas.getContext('2d');
+const canvas=document.getElementById('c');let ctx=canvas.getContext('2d');
 let particles=[],flashes=[],ripples=[],tileAnims={};
 function tkey(r,c){return r*COLS+c;}
 function setTA(r,c,sc,gl){tileAnims[tkey(r,c)]={scale:sc,glow:gl,gd:0.07};}
@@ -2590,6 +2845,8 @@ const TCL_CYCLE=[
 function tc(v){
   if(!v)return{bg:'#37474f',fg:'#fff'};
   const idx=Math.round(Math.log2(v))-1;
+  const own=THEMES[activeTheme].colors;
+  if(own){const p=own[idx%own.length];return{bg:p[0],fg:p[1]};}
   return TCL_CYCLE[((idx%TCL_CYCLE.length)+TCL_CYCLE.length)%TCL_CYCLE.length];
 }
 
@@ -2598,7 +2855,9 @@ let throws,gems;
 let started=false,activePower=null,swapFirst=null,merging=false,animating=false,pendingThrowsAd=false;
 let lastChanceFree=false;
 const READY_COL = Math.floor(COLS/2);
-const FALL_PROGRESS_STEP = 0.09;
+// Скорости в рядах за секунду: на экранах 60 и 120 Гц игра идёт одинаково.
+const FALL_SPEED = 5.4; // не быстрее: в полёте кубиком управляют
+const FAST_FALL_SPEED = 48;
 const HORIZONTAL_LERP = 0.32;
 let openedFromPause=false;
 let openedFromGameOver=false;
@@ -2675,19 +2934,17 @@ const TX=(c)=>PAD+c*CS+2;const TY=(r)=>PAD+r*CS+2;const CSZ=()=>CS-4;
 function blockBar(){
   document.getElementById('bottom-bar').classList.add('blocked');
   document.getElementById('daily-bonus-slot').classList.add('blocked');
-  var tTab=document.getElementById('tournament-tab');if(tTab)tTab.style.visibility='hidden';
 }
 function unblockBar(){
   document.getElementById('bottom-bar').classList.remove('blocked');
   document.getElementById('daily-bonus-slot').classList.remove('blocked');
-  var tTab=document.getElementById('tournament-tab');if(tTab)tTab.style.visibility='';
 }
 function syncBarState(){
-  const modals=['overlay','pause-overlay','confirm-overlay','crown-confirm-overlay','lb-overlay','daily-overlay','lc-overlay','gameover-overlay','shop-overlay','loading-overlay'];
+  const modals=['overlay','pause-overlay','confirm-overlay','crown-confirm-overlay','lb-overlay','daily-overlay','lc-overlay','gameover-overlay','shop-overlay','quests-overlay','friends-overlay','loading-overlay'];
   const anyVisible=modals.some(id=>{const el=document.getElementById(id);return el&&el.classList.contains('show');});
   if(!anyVisible&&started&&!gameOver&&!paused){unblockBar();}
 }
-function closeAllModals(){unblockBar();['overlay','pause-overlay','confirm-overlay','crown-confirm-overlay','lb-overlay','daily-overlay','lc-overlay','gameover-overlay','shop-overlay','loading-overlay'].forEach(id=>document.getElementById(id).classList.remove('show'));}
+function closeAllModals(){unblockBar();['overlay','pause-overlay','confirm-overlay','crown-confirm-overlay','lb-overlay','daily-overlay','lc-overlay','gameover-overlay','shop-overlay','quests-overlay','friends-overlay','loading-overlay'].forEach(id=>document.getElementById(id).classList.remove('show'));}
 
 
 function createReadyCube(val){
@@ -2722,6 +2979,7 @@ function applyLoadedGameState(d){
   pendingFinalGameOver=!!d.pendingFinalGameOver;
   lastChanceUsed=!!d.lastChanceUsed;
   lastChanceFree=!!d.lastChanceFree;
+  mergeQuestProgress(d.quests);
   refreshCrown();_crownFxVal=crownVal;
   return true;
 }
@@ -2732,6 +2990,7 @@ function initBaseState(){
   throws=80;gems=loadGems();fastFall=false;activePower=null;swapFirst=null;falling=null;chainDepth=0;selectedColumn=-1;
   particles=[];flashes=[];ripples=[];tileAnims={};shakeF=0;inputCooldown=false;gemsThisTurn=0;prevPool=getPool(0);lastChanceUsed=false;lastChanceFree=false;pendingLastChance=false;pendingFreePower=null;pendingFinalGameOver=false;openedFromGameOver=false;openedFromPause=false;
   crownVal=0;crownCells=[];_crownFxVal=0;_pendingHammer=null;
+  _momentMax=0;_recordArmed=false;pendingGems=0;
   clearInterval(fallTimer);closeAllModals();
   document.body.classList.remove('free-power-focus','allow-hammer','allow-swap');
   document.getElementById('pause-btn-bottom').textContent='⏸';
@@ -2819,7 +3078,7 @@ function canMoveHorizTo(nextCol){
   }
   return true;
 }
-function updateActiveCubeFrame(){
+function updateActiveCubeFrame(dt){
   if(!falling)return false;
   let dirty=false;
   const desired=typeof falling.desiredCol==='number'?falling.desiredCol:falling.targetCol;
@@ -2833,15 +3092,15 @@ function updateActiveCubeFrame(){
   if(typeof falling.dispCol!=='number')falling.dispCol=falling.targetCol;
   const dx=falling.targetCol-falling.dispCol;
   if(Math.abs(dx)>0.001){
-    falling.dispCol+=dx*HORIZONTAL_LERP;
+    falling.dispCol+=dx*(1-Math.pow(1-HORIZONTAL_LERP,dt*60));
     if(Math.abs(falling.targetCol-falling.dispCol)<0.01)falling.dispCol=falling.targetCol;
     dirty=true;
   }
   if(falling.launched&&!paused&&!merging&&!animating&&!gameOver){
-    falling.progress+=FALL_PROGRESS_STEP;
+    falling.progress+=(falling.fast?FAST_FALL_SPEED:FALL_SPEED)*dt;
     dirty=true;
-    if(falling.progress>=1){
-      falling.progress=0;
+    while(falling&&falling.progress>=1){
+      falling.progress-=1;
       const nextRow=falling.row+1;
       if(nextRow>=ROWS||grid[nextRow][falling.targetCol]!==0){
         land();
@@ -2854,11 +3113,14 @@ function updateActiveCubeFrame(){
 }
 function startLoop(){
   if(rafId)cancelAnimationFrame(rafId);
+  let last=performance.now(),fx=0;
   function loop(){
     rafId=requestAnimationFrame(loop);
-    const needsRedraw=updateActiveCubeFrame();
+    const now=performance.now(),dt=Math.min(0.05,(now-last)/1000);last=now;
+    const needsRedraw=updateActiveCubeFrame(dt);
     if(needsRedraw||particles.length||flashes.length||ripples.length||shakeF>0||Object.keys(tileAnims).length||swapFirst){
-      updP();updF();updR();updTA();if(shakeF>0)shakeF--;draw();
+      for(fx+=dt;fx>=1/60-0.001;fx-=1/60){updP();updF();updR();updTA();if(shakeF>0)shakeF--;}
+      draw();
     }
   }
   loop();
@@ -2873,7 +3135,11 @@ function formatNum(n){
 function updateHUD(){
   updateCrownState();
   document.getElementById('score-main').textContent=formatNum(score);
-  if(score>allTimeBest){allTimeBest=score;saveBest(allTimeBest);}
+  if(score>allTimeBest){
+    if(_recordArmed&&allTimeBest>=500)showMoment('🏆',i18n('new_record'),'#ffb300');
+    _recordArmed=false;
+    allTimeBest=score;saveBest(allTimeBest);
+  }
   _updateWeeklyScore(score);
   document.getElementById('best-val').textContent=formatNum(allTimeBest);
   document.getElementById('throws-count').textContent=throws+'/80';
@@ -2917,6 +3183,7 @@ function launchReadyCube(){
     return;
   }
   if(!started){started=true;unblockBar();}
+  if(!_momentMax)armMoments();
   chainDepth=0;
   gemsThisTurn=0;
   falling.launched=true;
@@ -2958,7 +3225,8 @@ function land(){
   falling=null;fastFall=false;
   inputCooldown=true;setTimeout(()=>{inputCooldown=false;},('ontouchstart' in window)?260:220);
   sndLand();haptic('medium');trigShake(3,5);spawnP(GX(landC),TY(landR)+CSZ(),tc(landV).bg,8);
-  updateHUD();saveGame();
+  questState().throws++;
+  updateHUD();saveGame(false,true);
   if(landR===0 && bfsGroup(landR,landC,landV).length<2){
     draw();
     setTimeout(()=>endGame(i18n('field_full'),true), 120);
@@ -2966,7 +3234,7 @@ function land(){
   }
   merging=true;
   checkAndMerge(landR,landC,()=>{
-    merging=false;if(gameOver)return;
+    merging=false;flushTurn();if(gameOver)return;
     if(allColumnsFull()){endGame(i18n('field_full'),true);return;}
     burnObsoleteTiles(()=>{
       if(chainDepth>=2){
@@ -2977,7 +3245,7 @@ function land(){
       if(throws<=0){endGame(i18n('throws_over'));return;}
       if(!(lastChanceFree && activePower)) createReadyCube(randVal());
       updateNextTile();
-      updateHUD();saveGame();draw();
+      updateHUD();saveGame(true).then(friendsTick);draw();
     });
   });
 }
@@ -2997,9 +3265,9 @@ function checkAndMerge(newR,newC,cb){
         const nv=mRes(v,2);score+=nv;grid[or][oc]=nv;
         chainDepth++;
         if(chainDepth>=2){
-          gemsThisTurn+=1;
-          addGemsOnServer(1).catch((e)=>console.log('Combo gem add failed:', e));
+          gemsThisTurn+=1;pendingGems+=1;
         }
+        onTileMade(nv,2);
         sndMerge();haptic('light');setTA(or,oc,1.4,20);mergeFX(GX(oc),GY(or),tc(nv).bg,v,2);
         updateHUD();applyGravityAnim(()=>{const np=findAfterGravity(or,oc,nv);checkAndMerge(np.r,np.c,cb);});
       });
@@ -3009,14 +3277,14 @@ function checkAndMerge(newR,newC,cb){
       animFly(others.map(([r,c])=>({val:v,x:TX(c),y:TY(r)})),TX(newC),TY(newR),()=>{
         const nv=mRes(v,cnt);score+=nv;grid[newR][newC]=nv;
         chainDepth++;
-        gemsThisTurn+=cnt;
-        addGemsOnServer(cnt).catch((e)=>console.log('Merge gem add failed:', e));
+        gemsThisTurn+=cnt;pendingGems+=cnt;
+        onTileMade(nv,cnt);
         sndMergeCombo(cnt);haptic('heavy');setTA(newR,newC,1.5,26);mergeFX(GX(newC),GY(newR),tc(nv).bg,v,cnt);
         if(cnt>=3)trigShake(4,7);
         updateHUD();applyGravityAnim(()=>{const np=findAfterGravity(newR,newC,nv);checkAndMerge(np.r,np.c,cb);});
       });
     }
-  },200);
+  },140);
 }
 
 function runBoardScan(cb){
@@ -3055,10 +3323,10 @@ function applyGravityAnim(cb){
   const moves=[];
   for(let c=0;c<COLS;c++){let vals=[];for(let r=0;r<ROWS;r++)if(grid[r][c])vals.push({val:grid[r][c],fromR:r});for(let r=0;r<ROWS;r++)grid[r][c]=0;let dR=ROWS-1;for(let i=vals.length-1;i>=0;i--,dR--){grid[dR][c]=vals[i].val;if(vals[i].fromR!==dR)moves.push({r:dR,c,fromR:vals[i].fromR,val:vals[i].val});}}
   if(!moves.length){cb();return;}
-  sndGravity();const STEPS=14;let step=0;
+  sndGravity();const STEPS=14,t0=performance.now();let step=0;
   const moving=moves.map(m=>({...m,sy:TY(m.fromR),ey:TY(m.r)}));
   moves.forEach(m=>{grid[m.r][m.c]=0;});
-  function frame(){step++;const raw=step/STEPS,ease=raw<0.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2;drawBase();drawAllArrows();moving.forEach(m=>{const y=m.sy+(m.ey-m.sy)*ease;drawTileXY(TX(m.c),y,CSZ(),m.val,false);});drawF();drawR();drawP();if(step<STEPS)requestAnimationFrame(frame);else{moves.forEach(m=>{grid[m.r][m.c]=m.val;});moves.forEach(m=>setTA(m.r,m.c,1.07,4));draw();cb();}}
+  function frame(){step=Math.min(STEPS,(performance.now()-t0)*0.06);const raw=step/STEPS,ease=raw<0.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2;drawBase();drawAllArrows();moving.forEach(m=>{const y=m.sy+(m.ey-m.sy)*ease;drawTileXY(TX(m.c),y,CSZ(),m.val,false);});drawF();drawR();drawP();if(step<STEPS)requestAnimationFrame(frame);else{moves.forEach(m=>{grid[m.r][m.c]=m.val;});moves.forEach(m=>setTA(m.r,m.c,1.07,4));draw();cb();}}
   requestAnimationFrame(frame);
 }
 function applyGravityInstant(){for(let c=0;c<COLS;c++){let col=[];for(let r=0;r<ROWS;r++)if(grid[r][c])col.push(grid[r][c]);while(col.length<ROWS)col.unshift(0);for(let r=0;r<ROWS;r++)grid[r][c]=col[r];}}
@@ -3067,10 +3335,10 @@ function animSwap(r1,c1,r2,c2,cb){
   const v1=grid[r1][c1],v2=grid[r2][c2];
   grid[r1][c1]=0;grid[r2][c2]=0;
   const sx1=TX(c1),sy1=TY(r1),sx2=TX(c2),sy2=TY(r2);
-  const STEPS=18;let step=0;
+  const STEPS=18,t0=performance.now();let step=0;
   animating=true;
   function frame(){
-    step++;
+    step=Math.min(STEPS,(performance.now()-t0)*0.06);
     const raw=step/STEPS;
     const ease=raw<0.5?2*raw*raw:1-Math.pow(-2*raw+2,2)/2;
     const lift=Math.sin(raw*Math.PI);
@@ -3092,14 +3360,14 @@ function animSwap(r1,c1,r2,c2,cb){
 
 function animFly(tiles,dX,dY,cb){
   if(!tiles.length){cb();return;}
-  animating=true;const STEPS=12;let step=0;
+  animating=true;const STEPS=12,t0=performance.now();let step=0;
   const starts=tiles.map(t=>({val:t.val,sx:t.x,sy:t.y}));
-  function frame(){step++;const raw=step/STEPS,ease=1-Math.pow(1-raw,3);drawBase();drawAllArrows();starts.forEach(t=>{const x=t.sx+(dX-t.sx)*ease,y=t.sy+(dY-t.sy)*ease;ctx.save();ctx.globalAlpha=0.2;drawTileXY(t.sx+(dX-t.sx)*Math.max(0,ease-0.12),t.sy+(dY-t.sy)*Math.max(0,ease-0.12),CSZ()*0.7,t.val,false);ctx.restore();ctx.shadowColor='rgba(255,255,120,0.7)';ctx.shadowBlur=14;drawTileXY(x,y,CSZ(),t.val,true);ctx.shadowBlur=0;});drawF();drawR();drawP();if(step<STEPS)requestAnimationFrame(frame);else{animating=false;cb();}}
+  function frame(){step=Math.min(STEPS,(performance.now()-t0)*0.06);const raw=step/STEPS,ease=1-Math.pow(1-raw,3);drawBase();drawAllArrows();starts.forEach(t=>{const x=t.sx+(dX-t.sx)*ease,y=t.sy+(dY-t.sy)*ease;ctx.save();ctx.globalAlpha=0.2;drawTileXY(t.sx+(dX-t.sx)*Math.max(0,ease-0.12),t.sy+(dY-t.sy)*Math.max(0,ease-0.12),CSZ()*0.7,t.val,false);ctx.restore();ctx.shadowColor='rgba(255,255,120,0.7)';ctx.shadowBlur=14;drawTileXY(x,y,CSZ(),t.val,true);ctx.shadowBlur=0;});drawF();drawR();drawP();if(step<STEPS)requestAnimationFrame(frame);else{animating=false;cb();}}
   requestAnimationFrame(frame);
 }
 
 
-function dropInstant(){if(falling&&!falling.launched)launchReadyCube();}
+function dropInstant(){tapDrop();}
 function moveLeft(){if(falling)setDesiredColumn(Math.max(0,(falling.desiredCol??falling.targetCol)-1));}
 function moveRight(){if(falling)setDesiredColumn(Math.min(COLS-1,(falling.desiredCol??falling.targetCol)+1));}
 
@@ -3216,7 +3484,7 @@ function drawBase(){
   let sx=0,sy=0;if(shakeF>0){sx=(Math.random()-0.5)*shakeA;sy=(Math.random()-0.5)*shakeA;}
   ctx.save();ctx.translate(sx,sy);
   // Board background — semi-transparent deep purple
-  ctx.fillStyle='rgba(14,11,31,0.72)';rr(0,0,w,h,16);ctx.fill();
+  ctx.fillStyle=THEMES[activeTheme].board;rr(0,0,w,h,16);ctx.fill();
   // Subtle inner glow border
   ctx.strokeStyle='rgba(120,80,200,0.18)';ctx.lineWidth=1.5;rr(1,1,w-2,h-2,15);ctx.stroke();
   if(started&&!falling&&!merging&&!animating&&currentVal&&!gameOver&&hoverCol>=0&&hoverCol<COLS){ctx.fillStyle='rgba(255,255,255,0.05)';ctx.fillRect(PAD+hoverCol*CS,PAD,CS,ROWS*CS);}
@@ -3318,18 +3586,37 @@ if(falling&&!gameOver&&!(lastChanceFree&&activePower)){
 
   if(!started&&!gameOver){
     ctx.fillStyle='rgba(0,0,0,0.62)';rr(0,0,canvas.width,canvas.height,12);ctx.fill();
-    ctx.fillStyle='#fff';ctx.font='500 15px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillStyle='#fff';ctx.font='700 16px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillText(i18n('start_title'),canvas.width/2,canvas.height/2-10);
-    ctx.font='400 12px sans-serif';ctx.fillStyle='#aaa';
+    ctx.font='500 12px '+FONT;ctx.fillStyle='#aaa';
     ctx.fillText(i18n('start_hint'),canvas.width/2,canvas.height/2+14);
   }
 }
 function drawTileXY(x,y,sz,val,isActive,hi,sel){
-  const c=tc(val);if(isActive){ctx.shadowColor='rgba(255,255,255,0.3)';ctx.shadowBlur=7;}
-  ctx.fillStyle=c.bg;rr(x,y,sz,sz,7);ctx.fill();ctx.shadowBlur=0;
+  const c=tc(val),style=THEMES[activeTheme].style,rad=sz*(style==='gloss'?0.26:0.16);
+  if(isActive){ctx.shadowColor='rgba(255,255,255,0.3)';ctx.shadowBlur=7;}
+  if(style==='neon'){
+    ctx.fillStyle='#0b0a1c';rr(x,y,sz,sz,rad);ctx.fill();ctx.shadowBlur=0;
+    const a=ctx.globalAlpha,lw=Math.max(1.5,sz*0.045);
+    ctx.strokeStyle=c.bg;ctx.fillStyle=c.bg;
+    ctx.globalAlpha=a*0.14;rr(x,y,sz,sz,rad);ctx.fill();
+    ctx.globalAlpha=a*0.35;ctx.lineWidth=lw*2.6;rr(x+lw*1.3,y+lw*1.3,sz-lw*2.6,sz-lw*2.6,rad*0.9);ctx.stroke();
+    ctx.globalAlpha=a;ctx.lineWidth=lw;rr(x+lw*1.3,y+lw*1.3,sz-lw*2.6,sz-lw*2.6,rad*0.9);ctx.stroke();
+  }else{
+    ctx.fillStyle=c.bg;rr(x,y,sz,sz,rad);ctx.fill();ctx.shadowBlur=0;
+    // Свет сверху, тень снизу — кубик выглядит объёмным.
+    const g=ctx.createLinearGradient(0,y,0,y+sz);
+    g.addColorStop(0,'rgba(255,255,255,'+(style==='gloss'?0.42:0.20)+')');
+    g.addColorStop(0.5,'rgba(255,255,255,0)');
+    g.addColorStop(1,'rgba(0,0,0,0.20)');
+    ctx.fillStyle=g;rr(x,y,sz,sz,rad);ctx.fill();
+    if(style==='gloss'){ctx.fillStyle='rgba(255,255,255,0.5)';ctx.beginPath();ctx.ellipse(x+sz*0.27,y+sz*0.17,sz*0.13,sz*0.055,-0.35,0,Math.PI*2);ctx.fill();}
+    if(style==='gold'){const lw=Math.max(1.2,sz*0.04);ctx.strokeStyle='#e0b04a';ctx.lineWidth=lw;rr(x+lw,y+lw,sz-lw*2,sz-lw*2,rad*0.85);ctx.stroke();}
+  }
   ctx.fillStyle=c.fg;
-  const dv2=val>=10000?formatNum(val):String(val);const fs=dv2.length>=5?sz*0.17:dv2.length>=4?sz*0.21:dv2.length>=3?sz*0.25:sz*0.31;
-  ctx.font='500 '+fs+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dv2,x+sz/2,y+sz/2);
+  const dv2=val>=10000?formatNum(val):String(val);
+  const fs=sz*(dv2.length>=5?0.25:dv2.length===4?0.30:dv2.length===3?0.35:0.42);
+  ctx.font='800 '+fs+'px '+FONT;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(dv2,x+sz/2,y+sz/2+sz*0.02);
 }
 function rr(x,y,w2,h2,r2){ctx.beginPath();ctx.moveTo(x+r2,y);ctx.lineTo(x+w2-r2,y);ctx.quadraticCurveTo(x+w2,y,x+w2,y+r2);ctx.lineTo(x+w2,y+h2-r2);ctx.quadraticCurveTo(x+w2,y+h2,x+w2-r2,y+h2);ctx.lineTo(x+r2,y+h2);ctx.quadraticCurveTo(x,y+h2,x,y+h2-r2);ctx.lineTo(x,y+r2);ctx.quadraticCurveTo(x,y,x+r2,y);ctx.closePath();}
 
@@ -3468,10 +3755,21 @@ canvas.addEventListener('touchmove',e=>{
   if(activePower)return;
   const t=e.touches[0];
   if(t)updatePointerTarget(t.clientX);
+  if(_steerCol>=0&&falling&&falling.desiredCol!==_steerCol)_steered=true;
 },{passive:true});
 
+// Первый тап бросает. В полёте кубиком управляют: свайп или тап по другому
+// столбцу только двигает его, мгновенно роняет тап по столбцу самого кубика.
+function tapDrop(){
+  if(!falling)return;
+  if(falling.launched)falling.fast=true;
+  else launchReadyCube();
+}
+let _lastTouchEnd=0,_steerCol=-1,_steered=false;
 canvas.addEventListener('click',e=>{
   if(gameOver||animating||paused)return;
+  // После касания браузер шлёт ещё и click — это не второй тап.
+  if(!activePower&&Date.now()-_lastTouchEnd<600)return;
   const rect=canvas.getBoundingClientRect();const mx=e.clientX-rect.left,my=e.clientY-rect.top;
   const gc=Math.floor((mx-PAD)/CS),gr=Math.floor((my-PAD)/CS);
   if(activePower==='hammer'){
@@ -3481,7 +3779,7 @@ canvas.addEventListener('click',e=>{
 
       const runHammer = async () => {
         if(!lastChanceFree){
-          const spendResult = await spendGemsOnServer(100);
+          const spendResult = await spendGemsOnServer('hammer');
           if(!spendResult || !spendResult.success){
             showToast(i18n('need_gems'));
             return;
@@ -3492,7 +3790,7 @@ canvas.addEventListener('click',e=>{
         applyGravityInstant();activePower=null;setPwrActive(null);updateHUD();
         merging=true;chainDepth=0;
         checkAndMerge(gr,gc,()=>{
-          merging=false;
+          merging=false;flushTurn();
           if(gameOver)return;
           if(lastChanceUsed && isTopDangerStillPresent()){
             gameOver=true;clearInterval(fallTimer);falling=null;fastFall=false;animating=false;
@@ -3523,7 +3821,7 @@ canvas.addEventListener('click',e=>{
 
     const runSwap = async () => {
       if(!lastChanceFree){
-        const spendResult = await spendGemsOnServer(100);
+        const spendResult = await spendGemsOnServer('swap');
         if(!spendResult || !spendResult.success){
           showToast(i18n('need_gems'));
           activePower=null;
@@ -3540,7 +3838,7 @@ canvas.addEventListener('click',e=>{
         spawnP(GX(gc),GY(gr),'#29b6f6',10);spawnP(GX(sf.c),GY(sf.r),'#29b6f6',10);
         applyGravityInstant();updateHUD();merging=true;chainDepth=0;
       checkAndMerge(gr,gc,()=>{
-        merging=false;
+        merging=false;flushTurn();
         if(gameOver)return;
         if(lastChanceUsed && isTopDangerStillPresent()){
           forceFinalGameOverFromLastChance();
@@ -3557,20 +3855,26 @@ canvas.addEventListener('click',e=>{
     return;
   }
   updatePointerTarget(e.clientX);
-  if(falling&&!falling.launched){ launchReadyCube(); }
+  tapDrop();
 },false);
 
 canvas.addEventListener('touchstart',e=>{
   if(gameOver||animating||paused)return;
   if(activePower)return;
   const t=e.touches[0];
+  // Запоминаем, где кубик был до касания: по этому отличаем управление от сброса.
+  _steerCol=falling&&falling.launched?falling.desiredCol:-1;
+  _steered=false;
   if(t)updatePointerTarget(t.clientX);
+  if(_steerCol>=0&&falling&&falling.desiredCol!==_steerCol)_steered=true;
 },{passive:true});
 canvas.addEventListener('touchend',e=>{
-  if(gameOver||animating||paused)return;
   if(activePower)return;
+  _lastTouchEnd=Date.now();
+  if(gameOver||animating||paused)return;
   if(e.changedTouches.length>0) updatePointerTarget(e.changedTouches[0].clientX);
-  if(falling&&!falling.launched){ launchReadyCube(); }
+  if(falling&&falling.launched&&(_steered||falling.desiredCol!==_steerCol))return;
+  tapDrop();
 },{passive:true});
 
 document.addEventListener('keydown',e=>{
@@ -3667,8 +3971,8 @@ document.getElementById('pwr-swap').addEventListener('click',()=>{if(lastChanceF
 document.getElementById('pwr-ad').addEventListener('click',()=>{
   showAd(
     ()=>{
-      addGemsOnServer(25)
-        .then(()=>showToast(i18n('gems_received')))
+      apiPost('/api/gems',{action:'earn',reason:'ad'})
+        .then((d)=>{ if(d&&d.success){applyWallet(d);showToast(i18n('gems_received'));} })
         .catch((e)=>console.log('Failed to add gems:', e));
     },
     ()=>showToast(i18n('ad_not_shown'))
@@ -3676,7 +3980,10 @@ document.getElementById('pwr-ad').addEventListener('click',()=>{
 });
 
 let toastTimer=null;
-function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);}
+function showToast(msg){
+  // Не закрываем яркий момент — подсказка подождёт.
+  if(_momentOn){setTimeout(()=>showToast(msg),400);return;}
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),1800);}
 
 function enterFreePowerMode(power){
   gameOver=false;
@@ -3762,9 +4069,6 @@ const SHOP_ITEMS=[
 function isFirstPurchase(){try{return!localStorage.getItem(lsKey('2048_first_buy'));}catch(e){return true;}}
 function markFirstPurchase(){
   try{localStorage.setItem(lsKey('2048_first_buy'),'1');}catch(e){}
-  if(TG_USER&&TG_USER.id){
-    fetch('/api/first-buy',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({userId:String(TG_USER.id)})}).catch(()=>{});
-  }
 }
 async function syncFirstPurchaseFromServer(){
   if(!TG_USER||!TG_USER.id)return;
@@ -3841,7 +4145,7 @@ function buyGems(item, actualStars){
     fetch(BACKEND_URL+'/api/create-invoice', {
       method:'POST',
       headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({itemId, userId})
+      body: JSON.stringify({itemId, userId, initData: tg.initData || ''})
     })
     .then(r=>r.json())
     .then(data=>{
@@ -3851,22 +4155,18 @@ function buyGems(item, actualStars){
           if(status==='paid'){
             if(item.id==='gems100'&&isFirstPurchase())markFirstPurchase();
             try {
-              const res = await fetch('/api/confirm-stars-purchase', {
-                method:'POST',
-                headers:{'Content-Type':'application/json'},
-                body: JSON.stringify({ purchaseToken: data.purchaseToken })
-              });
-              const confirmData = await res.json();
-
-              if(confirmData && confirmData.success){
-                gems = Number(confirmData.gems) || 0;
-                saveGems(gems);
-                updateHUD();
-                showToast(i18n('purchase_received', item.gems));
-                renderShop();
-              } else {
-                showToast(i18n('error_prefix') + ((confirmData && confirmData.error) || i18n('unknown')));
+              // Гемы начисляет сервер после подтверждения Telegram — ждём до ~15 секунд.
+              let done = null;
+              for(let i=0;i<8&&!done;i++){
+                const d = await apiPost('/api/confirm-stars-purchase',{purchaseToken:data.purchaseToken});
+                if(d && d.success && !d.pending) done = d;
+                else await new Promise(r=>setTimeout(r,2000));
               }
+              if(done){
+                applyWallet(done);
+                showToast(i18n('purchase_received', item.gems));
+              } else showToast(i18n('pay_wait'));
+              renderShop();
             } catch (e) {
               console.log('Failed to confirm purchased gems:', e);
             }
@@ -3882,11 +4182,12 @@ function buyGems(item, actualStars){
     })
     .catch(()=>{
       hideLoadingOverlay();
-      simulatePurchase(item,actualStars);
+      if(IS_LOCAL) simulatePurchase(item,actualStars);
+      else showToast(i18n('no_connection'));
     });
-  } else {
+  } else if(IS_LOCAL){
     simulatePurchase(item, actualStars);
-  }
+  } else showToast(i18n('pay_unavailable'));
 }
 
 function showLoadingOverlay(msg){
@@ -3903,13 +4204,8 @@ function simulatePurchase(item,actualStars){
   setTimeout(async ()=>{
     document.getElementById('loading-overlay').classList.remove('show');
     if(item.id==='gems100'&&isFirstPurchase())markFirstPurchase();
-    try {
-      await addGemsOnServer(item.gems);
-      showToast(i18n('purchase_received', item.gems));
-      renderShop();
-    } catch (e) {
-      console.log('Failed to simulate purchased gems:', e);
-    }
+    gems+=item.gems;saveGems(gems);updateHUD();renderShop();
+    showToast(i18n('purchase_received', item.gems));
   },3000);
 }
 
@@ -3926,9 +4222,17 @@ document.getElementById('daily-claim-x2-btn').addEventListener('click',()=>claim
 document.getElementById('shop-btn').addEventListener('click',()=>{
   openedFromGameOver=postGameOverlayPending;
   openedFromPause=paused&&!postGameOverlayPending;
-  closeAllModals();renderShop();
+  closeAllModals();renderShop();shopTab('gems');
   document.getElementById('shop-overlay').classList.add('show');blockBar();
 });
+document.getElementById('shop-tab-gems').addEventListener('click',()=>shopTab('gems'));
+document.getElementById('shop-tab-themes').addEventListener('click',()=>shopTab('themes'));
+document.getElementById('quests-card').addEventListener('click',()=>{openModal('quests-overlay');renderQuests();});
+document.getElementById('quests-close').addEventListener('click',()=>closeModal('quests-overlay'));
+document.getElementById('friends-close').addEventListener('click',()=>closeModal('friends-overlay'));
+document.getElementById('friends-share').addEventListener('click',shareGame);
+document.getElementById('go-share').addEventListener('click',shareGame);
+document.getElementById('tournament-tab').addEventListener('click',openTournament);
 document.getElementById('shop-close').addEventListener('click',()=>{
   document.getElementById('shop-overlay').classList.remove('show');
   if(openedFromGameOver||pendingFinalGameOver){
@@ -3976,7 +4280,7 @@ lbFetch();
 syncBestScore();
 syncGemsFromServer();
 syncFirstPurchaseFromServer().then(()=>{ renderShop(); });
-syncDailyStatusFromServer().then(()=>{ updateDailyBonusCard(); renderDailyModal(); startDailyResetCountdown(); });
+syncDailyStatusFromServer().then(()=>{ getQuests().forEach(q=>{if(q.ready)_questSaid[q.id]=1;}); updateQuestCard(); updateDailyBonusCard(); renderDailyModal(); startDailyResetCountdown(); });
 
 document.addEventListener('contextmenu', e=>e.preventDefault());
 window.addEventListener('focus', updateDailyBonusCard);
@@ -4067,13 +4371,11 @@ function applyI18n(){
   setTxt('#shop-overlay .modal-sub','shop_sub');
   setTxt('#lc-overlay .modal-title','lc_title');
   setTxt('#gameover-overlay .modal-title','go_title');
-  const dailyTitle=document.querySelector('#daily-bonus-card .daily-bonus-title'); if(dailyTitle) dailyTitle.textContent=i18n('daily_bonus_title').replace('🎁 ','');
-  setTxt('#daily-bonus-subline','daily_bonus_subline');
-  const dailyPill=document.getElementById('daily-bonus-pill');
-  if(dailyPill){
-    const status=getDailyStatus();
-    dailyPill.textContent=status.canClaim ? i18n('daily_bonus_available') : i18n('daily_bonus_claimed');
-  }
+  setTxt('#landscape-block','rotate');
+  setTxt('#hc-bonus-t','card_bonus');setTxt('#hc-quests-t','card_quests');setTxt('#hc-trn-t','card_trn');
+  setTxt('#quests-overlay .modal-title','quests_title');setTxt('#quests-overlay .modal-sub','quests_sub');setTxt('#quests-close','lb_close');
+  setTxt('#friends-overlay .modal-title','friends_title');setTxt('#friends-share','fr_btn');setTxt('#friends-close','lb_close');
+  setTxt('#go-share','fr_btn');setTxt('#shop-tab-gems','tab_gems');setTxt('#shop-tab-themes','tab_themes');
   setTxt('#daily-overlay .modal-title','daily_bonus_title');
   setTxt('#daily-modal-sub','daily_modal_sub');
   const dailyNote=document.getElementById('daily-note');
@@ -4087,7 +4389,7 @@ function applyI18n(){
 }
 
 if(TG_USER){
-  syncGemsFromServer();
+  syncFriends();
   _notifyPing();
 }
 
@@ -4177,11 +4479,7 @@ function _updateTournamentTab() {
   if (!tab) return;
   var secs = _trnData.isAwardDay ? _trnData.secondsUntilNewWeek : _trnData.secondsUntilAward;
   // Decrement locally each second
-  if (_trnData.isAwardDay) {
-    tab.innerHTML = i18n('trn_tab_ended');
-  } else {
-    tab.innerHTML = '<span style="font-size:9px;opacity:0.85;">' + i18n('trn_tab_label') + '</span><br>' + _formatCountdown(secs);
-  }
+  tab.textContent = _trnData.isAwardDay ? i18n('trn_done') : _formatCountdown(secs);
 }
 
 function startTournamentTimer() {
@@ -4265,7 +4563,7 @@ function _renderTournamentOverlay() {
       var rank = i < 3 ? medals[i] : (i+1);
       return '<div class="' + cls + '">' +
         '<span class="trn-rank">' + rank + '</span>' +
-        '<span class="trn-name">' + (p.name||'Player') + '</span>' +
+        '<span class="trn-name">' + esc(p.name||'Player') + '</span>' +
         '<span class="trn-score">' + formatNum(Number(p.score)) + '</span>' +
         '</div>';
     }).join('');

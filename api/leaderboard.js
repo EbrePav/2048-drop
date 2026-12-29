@@ -1,8 +1,6 @@
 import { kv } from '@vercel/kv';
 import { verifyInitData } from './_verify.js';
-
-// Theoretical max: 5 cols × 8 rows, each cell 32768, chain bonuses ~3x → ~4M
-// Allow generous headroom, reject obvious cheats
+import { isPlausibleScore } from './_score.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -25,7 +23,7 @@ export default async function handler(req, res) {
 
   if (req.method === 'POST') {
     try {
-      let { userId, score, name, username } = req.body;
+      let { userId, score } = req.body;
 
       if (!userId || score === undefined) {
         return res.status(400).json({ error: 'Missing userId or score' });
@@ -41,7 +39,7 @@ export default async function handler(req, res) {
       score = Number(score);
 
       // Reject obviously fake scores
-      if (!Number.isFinite(score) || score < 0) {
+      if (!isPlausibleScore(score)) {
         return res.status(400).json({ error: 'Invalid score' });
       }
 
@@ -54,8 +52,7 @@ export default async function handler(req, res) {
       const index = leaderboard.findIndex(p => String(p.userId) === userId);
 
       const displayName =
-        name ||
-        username ||
+        verification.name ||
         (index >= 0 ? leaderboard[index].name : null) ||
         `User${userId}`;
 

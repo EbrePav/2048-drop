@@ -1,12 +1,15 @@
 import { kv } from '@vercel/kv';
 import { verifyInitData } from './_verify.js';
+import { isPlausibleScore, looksSuspicious } from './_score.js';
+import { turnsKey } from './_economy.js';
 import { getWeekInfo, getAwardWeekKey, getAwardWeekInfo, getClaimDeadline } from './_week.js';
 
 // Сколько мест получают призы и к кому идти, если ссылку не положили вовремя.
 const PRIZE_PLACES = Number(process.env.TOURNAMENT_PRIZE_PLACES || 3);
 const MODERATOR = process.env.MODERATOR_USERNAME || '@Midnightvv';
 
-const ADMIN_SECRET = process.env.ADMIN_SECRET || 'drop2048admin';
+// Без ADMIN_SECRET админка закрыта: запасной пароль лежал в открытом репозитории.
+const ADMIN_SECRET = process.env.ADMIN_SECRET;
 
 
 // Логика недели вынесена в ./_week.js — её же использует рассылка.
@@ -46,7 +49,7 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     // ── ADMIN ──────────────────────────────────────────────────────────
     if (req.body.adminSecret) {
-      if (req.body.adminSecret !== ADMIN_SECRET) {
+      if (!ADMIN_SECRET || req.body.adminSecret !== ADMIN_SECRET) {
         return res.status(403).json({ error: 'Forbidden' });
       }
       try {
@@ -99,6 +102,9 @@ export default async function handler(req, res) {
           const board = (await kv.get(key)) || [];
           const top = board.slice(0, PRIZE_PLACES);
           const rewards = await Promise.all(top.map(p => kv.get(`reward:${key}:${p.userId}`)));
+          // Сколько ходов сервер видел у каждого. suspicious — повод посмотреть
+          // на результат глазами до выдачи приза, а не доказательство.
+          const turns = (await kv.hgetall(turnsKey(key))) || {};
           return res.status(200).json({
             success: true,
             weekKey: key,
@@ -108,6 +114,8 @@ export default async function handler(req, res) {
               userId: p.userId,
               name: p.name,
               score: p.score,
+              turns: Number(turns[p.userId] || 0),
+              suspicious: looksSuspicious(p.score, Number(turns[p.userId] || 0)),
               link: (rewards[i] && rewards[i].link) || null,
               claimed: !!(rewards[i] && rewards[i].claimedAt),
               delivered: !!(rewards[i] && rewards[i].delivered)
@@ -223,7 +231,7 @@ export default async function handler(req, res) {
     }
 
     try {
-      let { userId, score, name, username, initData } = req.body;
+      let { userId, score, initData } = req.body;
 
       if (!userId || score === undefined) {
         return res.status(400).json({ error: 'Missing userId or score' });
@@ -246,7 +254,7 @@ export default async function handler(req, res) {
       userId = String(userId);
       score = Number(score);
 
-      if (!Number.isFinite(score) || score < 0) {
+      if (!isPlausibleScore(score)) {
         return res.status(400).json({ error: 'Invalid score' });
       }
 
@@ -254,7 +262,7 @@ export default async function handler(req, res) {
       const idx = board.findIndex(p => String(p.userId) === userId);
 
       const displayName =
-        name || username ||
+        verification.name ||
         (idx >= 0 ? board[idx].name : null) ||
         `User${userId.slice(-4)}`;
 

@@ -1,5 +1,7 @@
 import { kv } from '@vercel/kv';
-import { verifyInitData } from './_verify.js';
+import { requireUser } from './_verify.js';
+import { addGems } from './_economy.js';
+import { questsForDay } from './_quests.js';
 
 const DAILY_REWARDS = [5, 8, 12, 16, 20, 25, 35];
 
@@ -82,44 +84,65 @@ export default async function handler(req, res) {
 
       userId = String(userId);
       const dailyKey = `daily:${userId}`;
-      const state = (await kv.get(dailyKey)) || {};
+      const today = getUtcDayKey();
+      const [state, claimed] = await Promise.all([
+        kv.get(dailyKey).then(v => v || {}),
+        kv.smembers(`quests:${userId}:${today}`)
+      ]);
 
-      return res.status(200).json(buildStatus(state));
+      return res.status(200).json({
+        ...buildStatus(state),
+        questDay: today,
+        quests: questsForDay(today),
+        questsClaimed: claimed || []
+      });
     }
 
     if (req.method === 'POST') {
-      let { userId, action, multiplier } = req.body;
+      const user = requireUser(req, res);
+      if (!user) return;
+      const userId = user.userId;
+      const { action } = req.body;
 
-      if (!userId || !action) {
-        return res.status(400).json({ error: 'Missing userId or action' });
-      }
-
-      // Verify Telegram identity before claiming
-      const verification = verifyInitData(req.body.initData);
-      if (!verification.ok) {
-        return res.status(403).json({ error: 'Unauthorized: ' + verification.error });
-      }
-      if (verification.userId !== String(userId)) {
-        return res.status(403).json({ error: 'User mismatch' });
-      }
-
-      userId = String(userId);
       const now = new Date();
       const today = getUtcDayKey(now);
       const yesterday = getYesterdayUtcDayKey(now);
       const nextResetUtc = getNextResetIso(now);
 
+      if (action === 'quest_claim') {
+        const quests = questsForDay(today);
+        const quest = quests.find(q => q.id === req.body.questId);
+        // День сверяем: награду за вчерашнее задание сегодня не выдаём.
+        if (!quest || req.body.day !== today) {
+          return res.status(400).json({ error: 'Quest expired' });
+        }
+        const key = `quests:${userId}:${today}`;
+        if (quest.type === 'chest') {
+          const done = (await kv.smembers(key)) || [];
+          if (!quests.every(q => q.type === 'chest' || done.includes(q.id))) {
+            return res.status(400).json({ error: 'Finish the other quests first' });
+          }
+        }
+        if (!(await kv.sadd(key, quest.id))) {
+          return res.status(400).json({ error: 'Already claimed' });
+        }
+        await kv.expire(key, 60 * 60 * 48);
+        return res.status(200).json({
+          success: true, questId: quest.id, reward: quest.reward,
+          gems: await addGems(userId, quest.reward)
+        });
+      }
+
       if (action !== 'claim') {
         return res.status(400).json({ error: 'Invalid action' });
       }
 
-      multiplier = Number(multiplier || 1);
+      const multiplier = Number(req.body.multiplier || 1);
       if (![1, 2].includes(multiplier)) {
         return res.status(400).json({ error: 'Invalid multiplier' });
       }
 
       const dailyKey = `daily:${userId}`;
-      const gemsKey = `gems:${userId}`;
       const state = (await kv.get(dailyKey)) || {};
 
       const lastClaimDay = state.lastClaimDay || '';
@@ -145,10 +168,12 @@ export default async function handler(req, res) {
       const baseReward = DAILY_REWARDS[streakIndex] || DAILY_REWARDS[0];
       const finalReward = baseReward * multiplier;
 
-      const currentGems = Number((await kv.get(gemsKey)) || 0);
-      const nextGems = currentGems + finalReward;
-
-      await kv.set(gemsKey, nextGems);
+      // Два быстрых нажатия не должны выдать бонус дважды.
+      const lock = await kv.set(`daily_lock:${userId}:${today}`, 1, { nx: true, ex: 60 * 60 * 48 });
+      if (!lock) {
+        return res.status(400).json({ success: false, error: 'Already claimed today', nextResetUtc });
+      }
+      const nextGems = await addGems(userId, finalReward);
       await kv.set(dailyKey, {
         streakIndex,
         lastClaimDay: today,
