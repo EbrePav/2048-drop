@@ -1,5 +1,6 @@
 import { kv } from '@vercel/kv';
 import crypto from 'crypto';
+import { requireUser } from './_verify.js';
 
 const PRODUCTS = {
   gems100_first: { title: '100 Gems', description: '100 gems for 5 Telegram Stars', amount: 5, gems: 100 },
@@ -15,14 +16,18 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { itemId, userId } = req.body || {};
-    if (!itemId || !userId) {
-      return res.status(400).json({ error: 'Missing itemId or userId' });
-    }
+    const user = requireUser(req, res);
+    if (!user) return;
+    const userId = user.userId;
+    const { itemId } = req.body;
 
-    const product = PRODUCTS[itemId];
+    const product = Object.hasOwn(PRODUCTS, String(itemId)) ? PRODUCTS[itemId] : null;
     if (!product) {
       return res.status(400).json({ error: 'Unknown itemId' });
+    }
+    // Скидка на первую покупку — действительно один раз.
+    if (itemId === 'gems100_first' && (await kv.get(`first_buy:${userId}`))) {
+      return res.status(400).json({ error: 'First purchase discount already used' });
     }
 
     const botToken = process.env.TELEGRAM_BOT_TOKEN;

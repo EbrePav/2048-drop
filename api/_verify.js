@@ -34,11 +34,34 @@ export function verifyInitData(initData) {
 
     // Extract userId from user param
     const userStr = params.get('user');
-    const userId = userStr ? String(JSON.parse(userStr).id) : null;
+    const user = userStr ? JSON.parse(userStr) : null;
+    const userId = user && user.id ? String(user.id) : null;
     if (!userId) return { ok: false, error: 'No user in initData' };
 
-    return { ok: true, userId };
+    // Имя берём из подписанных данных: то, что прислал клиент, можно подделать.
+    const name = [user.first_name, user.last_name].filter(Boolean).join(' ').trim().slice(0, 64)
+      || (user.username ? String(user.username) : '');
+
+    return { ok: true, userId, name };
   } catch (e) {
     return { ok: false, error: 'Verification error: ' + e.message };
   }
+}
+
+/**
+ * Проверяет подпись и что userId из тела запроса принадлежит этому же игроку.
+ * При ошибке сам отвечает 403 и возвращает null.
+ */
+export function requireUser(req, res) {
+  const body = req.body || {};
+  const v = verifyInitData(body.initData);
+  if (!v.ok) {
+    res.status(403).json({ error: 'Unauthorized: ' + v.error });
+    return null;
+  }
+  if (body.userId !== undefined && String(body.userId) !== v.userId) {
+    res.status(403).json({ error: 'User mismatch' });
+    return null;
+  }
+  return v;
 }

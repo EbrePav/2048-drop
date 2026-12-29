@@ -1,58 +1,18 @@
 import { kv } from '@vercel/kv';
 import { verifyInitData } from './_verify.js';
+import { isPlausibleScore, looksSuspicious } from './_score.js';
+import { turnsKey } from './_economy.js';
+import { getWeekInfo, getAwardWeekKey, getAwardWeekInfo, getClaimDeadline } from './_week.js';
 
-const ADMIN_SECRET = process.env.ADMIN_SECRET || 'drop2048admin';
+// Сколько мест получают призы и к кому идти, если ссылку не положили вовремя.
+const PRIZE_PLACES = Number(process.env.TOURNAMENT_PRIZE_PLACES || 3);
+const MODERATOR = process.env.MODERATOR_USERNAME || '@Midnightvv';
+
+// Без ADMIN_SECRET админка закрыта: запасной пароль лежал в открытом репозитории.
+const ADMIN_SECRET = process.env.ADMIN_SECRET;
 
 
-// Tournament runs Mon–Sat, Sunday = award day
-// Key: tournament:YYYY-WNN (ISO week of the competition Mon-Sat)
-
-function getWeekInfo(date = new Date()) {
-  const day = date.getUTCDay(); // 0=Sun, 1=Mon ... 6=Sat
-  const isAwardDay = day === 0; // Sunday
-
-  // For award day: show results of the just-finished week (previous 6 days)
-  // For active week: show current week
-  const ref = isAwardDay
-    ? new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate() - 1)) // Saturday
-    : date;
-
-  // Get Monday of the ref week
-  const refDay = ref.getUTCDay();
-  const daysFromMon = refDay === 0 ? 6 : refDay - 1;
-  const monday = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), ref.getUTCDate() - daysFromMon));
-
-  // ISO week number
-  const jan4 = new Date(Date.UTC(monday.getUTCFullYear(), 0, 4));
-  const jan4Day = jan4.getUTCDay() || 7;
-  const jan4Mon = new Date(jan4.getTime() - (jan4Day - 1) * 86400000);
-  const weekNum = Math.round((monday - jan4Mon) / (7 * 86400000)) + 1;
-  const weekKey = `tournament:${monday.getUTCFullYear()}-W${String(weekNum).padStart(2, '0')}`;
-
-  // Next reset: next Monday 00:00 UTC
-  const nextMonday = new Date(monday.getTime() + 7 * 86400000);
-
-  // End of Saturday (submissions close): Sunday 00:00 UTC = monday + 6 days
-  const submissionsClose = new Date(monday.getTime() + 6 * 86400000);
-
-  // Seconds until Sunday (award day starts)
-  const now = date.getTime();
-  const secondsUntilAward = Math.max(0, Math.floor((submissionsClose.getTime() - now) / 1000));
-
-  // Seconds until new week (Monday)
-  const secondsUntilNewWeek = Math.max(0, Math.floor((nextMonday.getTime() - now) / 1000));
-
-  return {
-    weekKey,
-    weekNum,
-    isAwardDay,
-    acceptingSubmissions: !isAwardDay,
-    secondsUntilAward,       // countdown shown during active week
-    secondsUntilNewWeek,     // countdown shown on award day
-    mondayIso: monday.toISOString(),
-    saturdayIso: new Date(monday.getTime() + 5 * 86400000).toISOString()
-  };
-}
+// Логика недели вынесена в ./_week.js — её же использует рассылка.
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -65,18 +25,19 @@ export default async function handler(req, res) {
   // ── GET ──────────────────────────────────────────────────────────────
   if (req.method === 'GET') {
     try {
-      const { userId } = req.query;
-      const [board, resetVersion, reward] = await Promise.all([
+      // Награда сюда намеренно не попадает: GET открыт и не проверяет подпись
+      // Telegram, поэтому по чужому userId можно было забрать чужой приз.
+      // Ссылку отдаёт только POST reward_status с проверенной подписью.
+      const [board, resetVersion] = await Promise.all([
         kv.get(info.weekKey).then(b => b || []),
-        kv.get('trn_reset_version').then(v => v || 0),
-        userId ? kv.get(`reward:${info.weekKey}:${userId}`) : Promise.resolve(null)
+        kv.get('trn_reset_version').then(v => v || 0)
       ]);
 
       return res.status(200).json({
         success: true,
         ...info,
         players: board,
-        reward: reward || null,
+        prizePlaces: PRIZE_PLACES,
         resetVersion
       });
     } catch (err) {
@@ -88,7 +49,7 @@ export default async function handler(req, res) {
   if (req.method === 'POST') {
     // ── ADMIN ──────────────────────────────────────────────────────────
     if (req.body.adminSecret) {
-      if (req.body.adminSecret !== ADMIN_SECRET) {
+      if (!ADMIN_SECRET || req.body.adminSecret !== ADMIN_SECRET) {
         return res.status(403).json({ error: 'Forbidden' });
       }
       try {
@@ -105,6 +66,61 @@ export default async function handler(req, res) {
           if (!weekKey || !userId) return res.status(400).json({ error: 'Missing weekKey or userId' });
           await kv.del(`reward:${weekKey}:${userId}`);
           return res.status(200).json({ success: true });
+        }
+
+        // Разложить призы по местам одним вызовом: userId берутся из таблицы,
+        // искать их вручную не нужно. links[0] — первое место и так далее.
+        if (action === 'set_rewards') {
+          const key = weekKey || getAwardWeekKey();
+          const board = (await kv.get(key)) || [];
+          const links = Array.isArray(req.body.links) ? req.body.links : [];
+          const assigned = [];
+          const limit = Math.min(links.length, board.length, PRIZE_PLACES);
+          for (let i = 0; i < limit; i++) {
+            if (!links[i]) continue;
+            const p = board[i];
+            const reward = { link: links[i], note: note || '', rank: i + 1, activatedAt: new Date().toISOString() };
+            await kv.set(`reward:${key}:${p.userId}`, reward, { ex: 60 * 60 * 24 * 30 });
+            assigned.push({ rank: i + 1, userId: p.userId, name: p.name, link: links[i] });
+          }
+          return res.status(200).json({ success: true, weekKey: key, assigned });
+        }
+
+        // Подарок передан вручную — убрать блок у победителя.
+        if (action === 'mark_delivered') {
+          if (!userId) return res.status(400).json({ error: 'Missing userId' });
+          const key = weekKey || getAwardWeekKey();
+          await kv.set(`reward:${key}:${userId}`, {
+            delivered: true, note: note || '', deliveredAt: new Date().toISOString()
+          }, { ex: 60 * 60 * 24 * 30 });
+          return res.status(200).json({ success: true, weekKey: key, userId });
+        }
+
+        // Кто в призах и у кого уже лежит ссылка.
+        if (action === 'list_rewards') {
+          const key = weekKey || getAwardWeekKey();
+          const board = (await kv.get(key)) || [];
+          const top = board.slice(0, PRIZE_PLACES);
+          const rewards = await Promise.all(top.map(p => kv.get(`reward:${key}:${p.userId}`)));
+          // Сколько ходов сервер видел у каждого. suspicious — повод посмотреть
+          // на результат глазами до выдачи приза, а не доказательство.
+          const turns = (await kv.hgetall(turnsKey(key))) || {};
+          return res.status(200).json({
+            success: true,
+            weekKey: key,
+            moderator: MODERATOR,
+            places: top.map((p, i) => ({
+              rank: i + 1,
+              userId: p.userId,
+              name: p.name,
+              score: p.score,
+              turns: Number(turns[p.userId] || 0),
+              suspicious: looksSuspicious(p.score, Number(turns[p.userId] || 0)),
+              link: (rewards[i] && rewards[i].link) || null,
+              claimed: !!(rewards[i] && rewards[i].claimedAt),
+              delivered: !!(rewards[i] && rewards[i].delivered)
+            }))
+          });
         }
 
         if (action === 'get_board') {
@@ -142,8 +158,80 @@ export default async function handler(req, res) {
       }
     }
 
+    // ── ПРИЗ ПОБЕДИТЕЛЮ ────────────────────────────────────────────────
+    // Кто в призах — решает сама таблица, а не то, что прислал клиент.
+    if (req.body.action === 'reward_status') {
+      try {
+        const verification = verifyInitData(req.body.initData);
+        if (!verification.ok) {
+          return res.status(403).json({ error: 'Unauthorized: ' + verification.error });
+        }
+        const uid = verification.userId;
+        const key = getAwardWeekKey();
+        const board = (await kv.get(key)) || [];
+        const rank = board.findIndex(p => String(p.userId) === uid) + 1;
+
+        if (!rank || rank > PRIZE_PLACES) {
+          return res.status(200).json({ success: true, eligible: false });
+        }
+
+        const reward = await kv.get(`reward:${key}:${uid}`);
+
+        // Подарок уже вручён руками — блок больше не показываем.
+        if (reward && reward.delivered) {
+          return res.status(200).json({ success: true, eligible: false });
+        }
+
+        return res.status(200).json({
+          success: true,
+          eligible: true,
+          rank,
+          weekKey: key,
+          // Вне дня награждения приз относится к прошедшей неделе, а на экране
+          // висит таблица текущей — без пометки это сбивает с толку.
+          pastWeek: !getWeekInfo().isAwardDay,
+          weekFrom: getAwardWeekInfo().mondayIso,
+          weekTo: getAwardWeekInfo().saturdayIso,
+          claimUntil: getClaimDeadline().toISOString(),
+          link: (reward && reward.link) || null,
+          note: (reward && reward.note) || '',
+          claimed: !!(reward && reward.claimedAt),
+          moderator: MODERATOR
+        });
+      } catch (err) {
+        return res.status(500).json({ error: err.message });
+      }
+    }
+
+    // Победитель открыл ссылку — запоминаем, чтобы не показывать кнопку вечно.
+    if (req.body.action === 'reward_claimed') {
+      try {
+        const verification = verifyInitData(req.body.initData);
+        if (!verification.ok) {
+          return res.status(403).json({ error: 'Unauthorized: ' + verification.error });
+        }
+        const uid = verification.userId;
+        const key = getAwardWeekKey();
+        const board = (await kv.get(key)) || [];
+        const rank = board.findIndex(p => String(p.userId) === uid) + 1;
+        if (!rank || rank > PRIZE_PLACES) {
+          return res.status(200).json({ success: true, eligible: false });
+        }
+
+        const reward = (await kv.get(`reward:${key}:${uid}`)) || {};
+        if (!reward.claimedAt) {
+          await kv.set(`reward:${key}:${uid}`, {
+            ...reward, claimedAt: new Date().toISOString()
+          }, { ex: 60 * 60 * 24 * 30 });
+        }
+        return res.status(200).json({ success: true, claimed: true });
+      } catch (err) {
+        return res.status(500).json({ error: err.message });
+      }
+    }
+
     try {
-      let { userId, score, name, username, initData } = req.body;
+      let { userId, score, initData } = req.body;
 
       if (!userId || score === undefined) {
         return res.status(400).json({ error: 'Missing userId or score' });
@@ -166,7 +254,7 @@ export default async function handler(req, res) {
       userId = String(userId);
       score = Number(score);
 
-      if (!Number.isFinite(score) || score < 0) {
+      if (!isPlausibleScore(score)) {
         return res.status(400).json({ error: 'Invalid score' });
       }
 
@@ -174,7 +262,7 @@ export default async function handler(req, res) {
       const idx = board.findIndex(p => String(p.userId) === userId);
 
       const displayName =
-        name || username ||
+        verification.name ||
         (idx >= 0 ? board[idx].name : null) ||
         `User${userId.slice(-4)}`;
 

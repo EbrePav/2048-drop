@@ -1,10 +1,9 @@
 import { kv } from '@vercel/kv';
 
+// Только чтение: отметку о первой покупке ставит вебхук после реальной оплаты.
 export default async function handler(req, res) {
   try {
-    const userId = req.method === 'GET'
-      ? req.query.userId
-      : (req.body || {}).userId;
+    const { userId } = req.query;
 
     if (!userId) {
       return res.status(400).json({ error: 'Missing userId' });
@@ -15,11 +14,6 @@ export default async function handler(req, res) {
     if (req.method === 'GET') {
       const used = await kv.get(key);
       return res.status(200).json({ success: true, used: !!used });
-    }
-
-    if (req.method === 'POST') {
-      await kv.set(key, '1');
-      return res.status(200).json({ success: true });
     }
 
     return res.status(405).json({ error: 'Method not allowed' });
